@@ -1,0 +1,3242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TJ ReconHub v5.1 Pro — Audit Penyesuaian, SQLite & Generator BAR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<script type="text/javascript" src="https://me.kes.v2.scr.kaspersky-labs.com/7EA5E9BB-55E1-4C31-9C21-4943DDFED2E4/main.js?attr=oIYo8qi29zcVxF78IJhSGQ8Hju3Vzo7zKAXnvdn7NjzsoRnvVBOhvJzkkNq-lwwb7IaVWC9SJ7x7smNzCE5Qyk1nNJc4MG917Cjb2w_8O22IbJ2aw6MwhCp6iKun3SfLqj-ujMm0DogyFzreMqwkbVIM3eoB9PwRQV8khKDx9FXyIQAhtku_F84m4uNgIfTbejdve9EmxAFGXNG9zyoELWN5fYEhNqb54hmP2Lb-aQkjEcs_WO6tVy92HEDsbpMUeMcc0NYMcnTsc_gl-t1ZEunhCzSfGJCw3wwl1TRy8ljqZy2gQjsTXvzre_fW_Bwj0t7RhtYUmIMTEr-wVUEMSw" charset="UTF-8"></script><script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/sql-wasm.js"></script>
+<style>
+  :root {
+    --bg: #f8fafc;
+    --surface: #ffffff;
+    --border: #e2e8f0;
+    --text: #0f172a;
+    --muted: #64748b;
+    --primary: #1d4ed8;
+    --primary-hover: #1e40af;
+    --teal: #0d9488;
+    --green: #16a34a;
+    --green-bg: #dcfce7;
+    --red: #dc2626;
+    --red-bg: #fee2e2;
+    --amber: #d97706;
+    --amber-bg: #fef3c7;
+    --purple: #6d28d9;
+    --purple-bg: #ede9fe;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    display: flex;
+    min-height: 100vh;
+  }
+  /* Sidebar */
+  .sidebar {
+    width: 315px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    flex-shrink: 0;
+  }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .brand-icon {
+    width: 38px; height: 38px; border-radius: 10px;
+    background: linear-gradient(135deg, #0f172a, #1d4ed8);
+    color: #fff; font-weight: 800; font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .brand-title { font-weight: 800; font-size: 1.06rem; line-height: 1.2; }
+  .brand-sub { font-size: 0.74rem; color: var(--muted); }
+  .sb-section {
+    border-top: 1px solid var(--border);
+    padding-top: 11px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .sb-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); }
+  .btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 8px 12px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: all 0.15s ease;
+  }
+  .btn:hover { background: #f1f5f9; }
+  .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+  .btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+  .btn-success { background: var(--green); color: #fff; border-color: var(--green); }
+  .btn-success:hover:not(:disabled) { background: #15803d; }
+  .btn-purple { background: var(--purple); color: #fff; border-color: var(--purple); }
+  .btn-purple:hover:not(:disabled) { background: #5b21b6; }
+  .btn-amber { background: var(--amber); color: #fff; border-color: var(--amber); }
+  .btn-amber:hover:not(:disabled) { background: #b45309; }
+  .btn-danger { background: #fff; color: var(--red); border-color: #fecaca; }
+  .btn-danger:hover { background: var(--red-bg); }
+  .btn-sm { padding: 5px 9px; font-size: 0.76rem; }
+  input[type="text"], input[type="number"], input[type="date"], select, textarea {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 0.83rem;
+    background: #fff;
+    color: var(--text);
+  }
+  .info-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    color: #1e3a8a;
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 0.77rem;
+    line-height: 1.45;
+  }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 5px;
+    padding: 3px 9px; border-radius: 999px; font-size: 0.73rem; font-weight: 700;
+  }
+  .pill-ok { background: var(--green-bg); color: #15803d; }
+  .pill-warn { background: var(--red-bg); color: #b91c1c; }
+  .pill-amber { background: var(--amber-bg); color: #b45309; }
+  .pill-purple { background: var(--purple-bg); color: #5b21b6; }
+  .pill-neutral { background: #e2e8f0; color: #334155; }
+
+  /* Main Area */
+  .main {
+    flex: 1;
+    padding: 22px 28px 48px 28px;
+    overflow-x: hidden;
+  }
+  .banner {
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 62%, #0284c7 100%);
+    color: #fff;
+    border-radius: 14px;
+    padding: 20px 26px;
+    margin-bottom: 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px;
+  }
+  .banner h1 { margin: 4px 0; font-size: 1.44rem; font-weight: 800; letter-spacing: -0.02em; }
+  .banner p { margin: 0; font-size: 0.83rem; color: #cbd5e1; }
+  .badge-top {
+    display: inline-block; background: rgba(255,255,255,0.16);
+    border: 1px solid rgba(255,255,255,0.28);
+    padding: 2px 10px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  }
+
+  /* Filter Bar & SOF Pills */
+  .toolbar {
+    display: flex; justify-content: space-between; align-items: center;
+    flex-wrap: wrap; gap: 12px; margin-bottom: 16px;
+  }
+  .sof-pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sof-pill {
+    padding: 7px 14px; border-radius: 999px; border: 1px solid var(--border);
+    background: #fff; font-weight: 700; font-size: 0.8rem; cursor: pointer;
+    color: #334155; transition: all 0.15s;
+  }
+  .sof-pill.active {
+    background: #0f172a; color: #fff; border-color: #0f172a;
+  }
+
+  /* KPI Grid */
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 14px;
+    margin-bottom: 18px;
+  }
+  .kpi-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    box-shadow: 0 1px 2px rgba(15,23,42,0.03);
+  }
+  .kpi-blue { border-top: 4px solid #2563eb; }
+  .kpi-teal { border-top: 4px solid #0d9488; }
+  .kpi-green { border-top: 4px solid #16a34a; }
+  .kpi-red { border-top: 4px solid #dc2626; }
+  .kpi-amber { border-top: 4px solid #d97706; }
+  .kpi-label { font-size: 0.74rem; font-weight: 700; text-transform: uppercase; color: var(--muted); letter-spacing: 0.04em; }
+  .kpi-val { font-size: 1.32rem; font-weight: 800; margin: 6px 0; letter-spacing: -0.02em; }
+  .kpi-sub { font-size: 0.77rem; font-weight: 600; color: var(--muted); }
+
+  /* Tabs */
+  .tabs {
+    display: flex; flex-wrap: wrap; gap: 5px;
+    background: #e2e8f0; padding: 5px; border-radius: 10px;
+    margin-bottom: 16px;
+  }
+  .tab-btn {
+    border: none; background: transparent; padding: 8px 12px;
+    border-radius: 7px; font-family: inherit; font-weight: 700; font-size: 0.8rem;
+    color: #334155; cursor: pointer;
+  }
+  .tab-btn.active {
+    background: #fff; color: #0f172a; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* Cards & Tables */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card-title { font-size: 1rem; font-weight: 800; margin: 0 0 12px 0; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; }
+  .table-wrap { overflow-x: auto; max-height: 480px; border: 1px solid var(--border); border-radius: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+  th {
+    background: #0f172a; color: #fff; font-weight: 700; text-align: left;
+    padding: 9px 10px; position: sticky; top: 0; z-index: 2; white-space: nowrap;
+  }
+  td { padding: 8px 10px; border-bottom: 1px solid #f1f5f9; white-space: nowrap; vertical-align: middle; }
+  tr:hover td { background: #f8fafc; }
+  tr.tot-row td { background: #dbeafe; font-weight: 800; border-top: 2px solid #93c5fd; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+  .grid-2 { display: grid; grid-template-columns: 1.5fr 1fr; gap: 16px; }
+
+  /* Modal */
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.55);
+    z-index: 1000; align-items: center; justify-content: center; padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 14px; max-width: 640px; width: 100%;
+    max-height: 90vh; overflow-y: auto; padding: 22px 24px;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.2);
+  }
+  .modal-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid var(--border); padding-bottom: 12px; margin-bottom: 14px;
+  }
+
+  /* BAR Document Preview */
+  .bar-paper {
+    background: #fff;
+    border: 1px solid #cbd5e1;
+    box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    padding: 44px 52px;
+    max-width: 850px;
+    margin: 0 auto;
+    font-family: "Times New Roman", Times, serif;
+    font-size: 12pt;
+    line-height: 1.55;
+    color: #000;
+  }
+  .bar-paper h2 {
+    text-align: center;
+    font-size: 13pt;
+    font-weight: bold;
+    margin: 0;
+    line-height: 1.35;
+    text-transform: uppercase;
+  }
+  .bar-paper .bar-no {
+    text-align: center;
+    font-weight: bold;
+    margin-top: 4px;
+    margin-bottom: 18px;
+  }
+  .bar-paper p {
+    text-align: justify;
+    margin: 10px 0;
+  }
+  .bar-paper table.bar-rep-tbl {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 8px 0 12px 32px;
+    font-size: 12pt;
+  }
+  .bar-paper table.bar-rep-tbl td {
+    border: none;
+    padding: 2px 4px;
+    white-space: normal;
+  }
+  .bar-paper ol.bar-list {
+    padding-left: 22px;
+    margin: 12px 0;
+  }
+  .bar-paper ol.bar-list > li {
+    margin-bottom: 14px;
+    text-align: justify;
+  }
+  .bar-sign-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px;
+    margin-top: 34px;
+    text-align: center;
+    font-weight: bold;
+    font-size: 11.5pt;
+  }
+  .bar-sign-space { height: 75px; }
+  .bar-appendix {
+    margin-top: 36px;
+    padding-top: 20px;
+    border-top: 2px dashed #94a3b8;
+    font-family: Arial, sans-serif;
+    font-size: 9.5pt;
+  }
+  .bar-appendix table { font-size: 9pt; }
+  .bar-appendix th { background: #1e293b; color: #fff; position: static; }
+  .bar-appendix td { white-space: normal; border: 1px solid #cbd5e1; }
+
+  @media print {
+    body * { visibility: hidden; }
+    #barPrintableArea, #barPrintableArea * { visibility: visible; }
+    #barPrintableArea {
+      position: absolute; left: 0; top: 0; width: 100%;
+      box-shadow: none; border: none; padding: 15mm 18mm;
+    }
+  }
+  @media (max-width: 1024px) {
+    body { flex-direction: column; }
+    .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--border); }
+    .grid-2 { grid-template-columns: 1fr; }
+    .bar-paper { padding: 24px 20px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="brand">
+    <div class="brand-icon">TJ</div>
+    <div>
+      <div class="brand-title">TJ ReconHub v5.1</div>
+      <div class="brand-sub">Audit Penyesuaian, SQLite & BAR</div>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">1. Sumber Folder Data</div>
+    <input type="file" id="folderInput" webkitdirectory directory multiple style="display:none;">
+    <button class="btn btn-primary" onclick="document.getElementById('folderInput').click()">📂 Pilih Folder Data Transaksi...</button>
+    <div id="scanSummary" style="font-size:0.78rem; color:var(--muted);">Belum ada folder dipilih. Klik tombol di atas untuk memindai isi folder & subfolder.</div>
+    <details id="fileLogDetails" style="display:none; font-size:0.76rem;">
+      <summary style="cursor:pointer; font-weight:700; color:var(--primary);">Lihat rincian file terbaca</summary>
+      <div id="fileLogList" style="max-height:130px; overflow-y:auto; margin-top:6px; border:1px solid var(--border); border-radius:6px; padding:6px;"></div>
+    </details>
+    <div id="importIssuesBox" style="display:none; font-size:0.76rem;"></div>
+  </div>
+
+  <div class="sb-section" id="dateFilterSection" style="display:none;">
+    <div class="sb-label">2. Filter Periode Tanggal</div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+      <div>
+        <label style="font-size:0.72rem; color:var(--muted);">Dari</label>
+        <input type="date" id="startDate" onchange="recomputeAndRender()">
+      </div>
+      <div>
+        <label style="font-size:0.72rem; color:var(--muted);">Sampai</label>
+        <input type="date" id="endDate" onchange="recomputeAndRender()">
+      </div>
+    </div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">3. Database Lokal & SQLite (.sqlite)</div>
+    <button class="btn btn-success" id="saveDbBtn" onclick="saveCurrentToIndexedDB()" disabled>💾 Simpan ke Database Riwayat</button>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+      <button class="btn btn-purple btn-sm" onclick="exportSQLiteFile()">🗄️ Unduh .sqlite</button>
+      <button class="btn btn-sm" onclick="document.getElementById('importSqliteInput').click()">📂 Buka .sqlite</button>
+      <input type="file" id="importSqliteInput" accept=".sqlite,.db,.sqlite3" style="display:none;" onchange="importSQLiteFile(event)">
+    </div>
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:6px;">
+      <button class="btn btn-sm" onclick="exportFullBackup()">📤 Backup JSON</button>
+      <button class="btn btn-sm" onclick="document.getElementById('importJsonInput').click()">📥 Restore JSON</button>
+      <input type="file" id="importJsonInput" accept=".json" style="display:none;" onchange="importFullBackup(event)">
+    </div>
+    <div id="dbBadge" class="status-pill pill-neutral" style="justify-content:center;">🗄️ Database: Memuat...</div>
+    <div id="sqliteStatusBadge" class="status-pill pill-purple" style="justify-content:center; font-size:0.71rem;">⚡ SQLite Engine: Memuat...</div>
+  </div>
+
+  <div class="sb-section">
+    <div class="sb-label">Aturan Perjanjian MDR</div>
+    <div class="info-box">
+      <b>Subsidi:</b> REG, SHT, ASS<br>
+      <b>Non-Subsidi:</b> RTS, ORF, ODJ<br>
+      <b>Kewajiban MDR:</b> Dibayarkan oleh TJ atas transaksi yang <b>sukses settled & dibayarkan ke TJ</b> (incl. PPN).
+    </div>
+  </div>
+</aside>
+
+<!-- MAIN CONTENT -->
+<main class="main">
+  <div class="banner">
+    <div>
+      <span class="badge-top">TJ ReconHub v5.1 Pro • Audit Trail, Bukti Lampiran & Generator BAR</span>
+      <h1>Dashboard Rekonsiliasi Multi-SOF Transjakarta</h1>
+      <p>Penyesuaian manual selisih dengan lampiran bukti & jejak audit PIC, sinkronisasi otomatis ke jurnal & SQLite, serta pembuatan Berita Acara Rekonsiliasi (BAR) siap tanda tangan.</p>
+    </div>
+    <div style="display:flex; gap:8px; flex-wrap:wrap;">
+      <button class="btn" style="background:#fff; color:#0f172a;" onclick="switchTab('tab-bar')">📜 Buat Berita Acara (BAR)</button>
+      <button class="btn" style="background:#16a34a; color:#fff; border-color:#16a34a;" id="btnDownloadExcel" onclick="downloadExcel6Sheet()" disabled>📥 Unduh Excel (6 Sheet)</button>
+    </div>
+  </div>
+
+  <!-- TABS NAVIGATION -->
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="tab-overview" onclick="switchTab('tab-overview')">📈 Ringkasan & Visual</button>
+    <button class="tab-btn" data-tab="tab-daily" onclick="switchTab('tab-daily')">📊 Matriks Harian</button>
+    <button class="tab-btn" data-tab="tab-diff" onclick="switchTab('tab-diff')">🔍 Audit Selisih & Penyesuaian (<span id="mismatchBadge">0</span>)</button>
+    <button class="tab-btn" data-tab="tab-bar" onclick="switchTab('tab-bar')">📜 Berita Acara (BAR)</button>
+    <button class="tab-btn" data-tab="tab-journal" onclick="switchTab('tab-journal')">📒 Ringkasan SOF & Jurnal</button>
+    <button class="tab-btn" data-tab="tab-db" onclick="switchTab('tab-db')">🗄️ Database & SQLite (<span id="dbCountTop">0</span>)</button>
+    <button class="tab-btn" data-tab="tab-settings" onclick="switchTab('tab-settings')">⚙️ Tarif MDR, Profil BAR & SOF Baru</button>
+  </div>
+
+  <!-- SOF PILLS BAR -->
+  <div class="toolbar" id="sofToolbar" style="display:none;">
+    <div class="sof-pills" id="sofPillsContainer"></div>
+    <div id="activePeriodLabel" class="status-pill pill-neutral">📅 Semua Tanggal</div>
+  </div>
+
+  <!-- KPI CARDS -->
+  <div class="kpi-grid" id="kpiContainer" style="display:none;"></div>
+
+  <!-- TAB 1: OVERVIEW -->
+  <div id="tab-overview" class="tab-panel active">
+    <div id="onboardingCard" class="card">
+      <div class="card-title">🚀 Panduan Penggunaan TJ ReconHub v5.1 Pro</div>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:14px; font-size:0.84rem; color:#334155;">
+        <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid var(--border);">
+          <b>1. Pindai Folder Data Mentah</b><br>
+          Klik <b>Pilih Folder Data Transaksi...</b> di sidebar kiri. File Metabase TJ (<code>.csv</code>), GoPay (<code>.csv</code>), BLU (<code>.txt</code>), Kredivo (<code>.xlsx</code>), maupun SOF baru otomatis terdeteksi.
+        </div>
+        <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid var(--border);">
+          <b>2. Tindak Lanjut Selisih & Jejak Audit</b><br>
+          Buka tab <b>Audit Selisih & Penyesuaian</b> untuk menindaklanjuti invoice selisih dengan 5 pilihan status, melampirkan bukti (PDF/Gambar), serta mencatat PIC & kronologi yang otomatis mengoreksi kewajiban MDR TJ.
+        </div>
+        <div style="background:#f8fafc; padding:14px; border-radius:10px; border:1px solid var(--border);">
+          <b>3. Terbitkan Berita Acara Rekonsiliasi</b><br>
+          Buka tab <b>Berita Acara (BAR)</b> untuk menghasilkan surat BAR resmi (dengan terbilang rupiah otomatis, detail PKS, blok tanda tangan, dan lampiran audit) dalam format <b>Word (.doc)</b> maupun <b>Cetak PDF</b>.
+        </div>
+      </div>
+    </div>
+
+    <div id="overviewCharts" style="display:none;">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">Tren Nominal Harian: Aplikasi TJ (Adjusted) vs Settlement Partner (Adjusted)</div>
+          <canvas id="dailyChart" height="120"></canvas>
+        </div>
+        <div class="card">
+          <div class="card-title">Komposisi Pendapatan per Layanan (Prefix)</div>
+          <div class="table-wrap">
+            <table id="prefixTable">
+              <thead><tr><th>Kategori</th><th>Prefix</th><th class="num">Tiket</th><th class="num">Nominal TJ (Adj)</th><th class="num">Est. MDR TJ</th></tr></thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-title">Ringkasan Rekonsiliasi & Kewajiban MDR Dibayarkan TJ (Setelah Penyesuaian)</div>
+        <div class="table-wrap" id="ovSofTableWrap"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 2: MATRIKS HARIAN -->
+  <div id="tab-daily" class="tab-panel">
+    <div class="card">
+      <div class="card-title">A. Matriks Harian — Tiket Subsidi (REG + SHT + ASS)</div>
+      <div class="table-wrap" id="dailySubWrap"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">B. Matriks Harian — Tiket Non-Subsidi (RTS + ORF + ODJ)</div>
+      <div class="table-wrap" id="dailyNonSubWrap"></div>
+    </div>
+  </div>
+
+  <!-- TAB 3: AUDIT SELISIH & PENYESUAIAN MANUAL -->
+  <div id="tab-diff" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>Daftar Invoice Selisih & Tindak Lanjut Manual (Berjejak Audit)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-primary" onclick="downloadFilteredDiffExcel()">📥 Ekspor Daftar Selisih (.xlsx)</button>
+        </div>
+      </div>
+      <div class="info-box" style="margin-bottom:12px;">
+        <b>Prinsip Kewajiban MDR:</b> MDR hanya dibayarkan oleh TJ atas transaksi yang <b>sukses settled dan dananya dibayarkan ke TJ</b>. Gunakan tombol <b>⚖️ Tindak Lanjut</b> pada setiap baris untuk mencatat penyesuaian manual, nama PIC, kronologi, serta mengunggah bukti pendukung (PDF/Gambar). Data mentah awal tetap terkunci dan seluruh perubahan tercatat dalam log audit.
+      </div>
+      <div style="display:grid; grid-template-columns:1.2fr 1.2fr 0.9fr 1.3fr; gap:10px; margin-bottom:12px;">
+        <select id="filterDiffAdjStatus" onchange="renderDiffTable()">
+          <option value="ALL">Semua Status Tindak Lanjut</option>
+          <option value="UNRESOLVED">⏳ Belum Ditindaklanjuti (Open)</option>
+          <option value="RESOLVED">✅ Sudah Disesuaikan (Adjusted)</option>
+        </select>
+        <select id="filterDiffReason" onchange="renderDiffTable()"><option value="ALL">Semua Penyebab Awal</option></select>
+        <select id="filterDiffPrefix" onchange="renderDiffTable()"><option value="ALL">Semua Prefix</option></select>
+        <input type="text" id="searchDiffInv" placeholder="Cari nomor invoice atau PIC..." oninput="renderDiffTable()">
+      </div>
+      <div class="table-wrap" id="diffTableWrap"></div>
+    </div>
+
+    <!-- LOG AUDIT PENYESUAIAN MANUAL -->
+    <div class="card">
+      <div class="card-title">
+        <span>🛡️ Log Pertanggungjawaban & Riwayat Penyesuaian Manual (<span id="auditLogCount">0</span>)</span>
+      </div>
+      <div class="table-wrap" id="auditLogTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- TAB 4: GENERATOR BERITA ACARA REKONSILIASI (BAR) -->
+  <div id="tab-bar" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>📜 Generator Berita Acara Rekonsiliasi (BAR) Resmi</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-primary" onclick="downloadBarWord()">📄 Unduh Dokumen Word (.doc)</button>
+          <button class="btn btn-success" onclick="window.print()">🖨️ Cetak / Simpan PDF</button>
+        </div>
+      </div>
+
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:10px; background:#f8fafc; padding:14px; border-radius:10px; border:1px solid var(--border); margin-bottom:16px; font-size:0.81rem;">
+        <div>
+          <label><b>1. Pilih Channel (SOF) untuk BAR</b></label>
+          <select id="barSofSelect" onchange="onBarSofChanged()"></select>
+        </div>
+        <div>
+          <label><b>2. Nomor Surat BAR</b></label>
+          <input type="text" id="barNomorSurat" value="BK.01.03/2196/PT.TJ/XII/2026" oninput="renderBarPreview()">
+        </div>
+        <div>
+          <label><b>3. Tanggal Penandatanganan BAR</b></label>
+          <input type="date" id="barSignDate" onchange="renderBarPreview()">
+        </div>
+        <div>
+          <label><b>4. Label Periode pada Judul BAR</b></label>
+          <input type="text" id="barPeriodText" placeholder="Contoh: BULAN OKTOBER TAHUN 2026" oninput="renderBarPreview()">
+        </div>
+        <div>
+          <label><b>5. Tiket Tidak Terpakai (Subsidi)</b></label>
+          <input type="number" id="barUnusedTrx" value="0" min="0" oninput="renderBarPreview()">
+        </div>
+        <div>
+          <label><b>6. Lampirkan Detail Selisih & Audit?</b></label>
+          <select id="barIncludeAppendix" onchange="renderBarPreview()">
+            <option value="YES">Ya, Sertakan Halaman Lampiran</option>
+            <option value="NO">Tidak Usah (Hanya Halaman BAR)</option>
+          </select>
+        </div>
+      </div>
+
+      <div id="barPrintableArea" class="bar-paper">
+        <div style="text-align:center; color:#64748b; font-family:sans-serif; padding:30px;">
+          Silakan muat folder data transaksi terlebih dahulu untuk menghasilkan Berita Acara Rekonsiliasi secara otomatis.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TAB 5: RINGKASAN SOF & JURNAL -->
+  <div id="tab-journal" class="tab-panel">
+    <div class="card">
+      <div class="card-title">Rekapitulasi Lintas SOF & Perbandingan MDR (Sebelum vs Sesudah Penyesuaian)</div>
+      <div class="table-wrap" id="sofSummaryWrap"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Draf Jurnal Akuntansi Otomatis (Mencerminkan Penyesuaian Manual)</div>
+      <div class="table-wrap" id="journalTableWrap"></div>
+    </div>
+  </div>
+
+  <!-- TAB 6: DATABASE RIWAYAT REKON & SQLITE -->
+  <div id="tab-db" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>🗄️ Arsip Hasil Rekonsiliasi & Jejak Audit Tersimpan (IndexedDB & SQLite)</span>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-sm btn-purple" onclick="exportSQLiteFile()">🗄️ Unduh Database SQLite (.sqlite)</button>
+          <button class="btn btn-sm" onclick="document.getElementById('importSqliteInput').click()">📂 Muat File .sqlite</button>
+          <button class="btn btn-sm" onclick="exportFullBackup()">📤 Backup JSON</button>
+          <button class="btn btn-sm btn-danger" onclick="clearAllHistoryDB()">🗑️ Kosongkan Riwayat</button>
+        </div>
+      </div>
+      <div class="info-box" style="margin-bottom:12px;">
+        <b>Struktur Tabel SQLite (<code>db_rekon_tj.sqlite</code>):</b> Berisi 6 tabel relasional siap audit:
+        <code>recon_sessions</code>, <code>daily_rekap</code>, <code>sof_summary</code>, <code>invoice_differences</code>, <code>adjustment_audit_log</code> (menyimpan seluruh penyesuaian manual, nama PIC, timestamp, catatan, & bukti lampiran), dan <code>app_config</code>.
+      </div>
+      <div class="table-wrap" id="dbHistoryWrap"></div>
+    </div>
+
+    <!-- SQL QUERY CONSOLE MINI -->
+    <div class="card">
+      <div class="card-title">
+        <span>💻 Konsol Query SQLite Cepat</span>
+        <div style="display:flex; gap:6px; flex-wrap:wrap;">
+          <button class="btn btn-sm" onclick="runQuickSql('SELECT id, period_label, sof_filter, tot_tj, tot_partner, tot_selisih, tot_mdr_partner, mismatch_count FROM recon_sessions ORDER BY saved_at DESC')">Sesi Rekon</button>
+          <button class="btn btn-sm" onclick="runQuickSql('SELECT invoice_no, sof, adj_status_label, pic_name, pic_role, updated_at, notes, attachment_name FROM adjustment_audit_log ORDER BY updated_at DESC')">Log Penyesuaian Audit</button>
+          <button class="btn btn-sm" onclick="runQuickSql('SELECT session_id, sof, tarif_mdr_pct, tj_total_nominal, partner_total_nominal, mdr_dibayar_tj, selisih_nominal, status FROM sof_summary')">Ringkasan SOF</button>
+        </div>
+      </div>
+      <div style="display:flex; gap:8px; margin-bottom:10px;">
+        <input type="text" id="sqlQueryInput" value="SELECT invoice_no, sof, adj_status_label, pic_name, pic_role, updated_at, notes, attachment_name FROM adjustment_audit_log ORDER BY updated_at DESC">
+        <button class="btn btn-primary" onclick="runQuickSql()">▶ Jalankan SQL</button>
+      </div>
+      <div class="table-wrap" id="sqlConsoleOutput">
+        <div style="padding:12px; color:var(--muted); font-size:0.81rem;">Klik <b>Jalankan SQL</b> untuk memeriksa isi tabel database SQLite.</div>
+      </div>
+    </div>
+
+    <div class="card" id="dbDetailViewer" style="display:none;">
+      <div class="card-title">
+        <span id="dbDetailTitle">Detail Arsip Rekonsiliasi</span>
+        <button class="btn btn-sm" onclick="document.getElementById('dbDetailViewer').style.display='none'">✖ Tutup Detail</button>
+      </div>
+      <div id="dbDetailBody"></div>
+    </div>
+  </div>
+
+  <!-- TAB 7: PENGATURAN TARIF MDR, PROFIL BAR & CUSTOM SOF -->
+  <div id="tab-settings" class="tab-panel">
+    <div class="card">
+      <div class="card-title">
+        <span>⚙️ Pengaturan Tarif MDR Final (%), Profil PKS & Penanda Tangan BAR per SOF</span>
+        <button class="btn btn-sm btn-primary" onclick="saveMdrAndBarProfilesFromUI()">💾 Simpan Semua Perubahan</button>
+      </div>
+      <p style="font-size:0.81rem; color:var(--muted); margin-top:0;">
+        Setiap SOF memiliki konfigurasi tarif MDR final (%) serta identitas perusahaan partner, nomor & tanggal PKS, dan nama/jabatan penanda tangan untuk penerbitan otomatis <b>Berita Acara Rekonsiliasi (BAR)</b>.
+      </p>
+      <div class="table-wrap">
+        <table id="mdrConfigTable">
+          <thead>
+            <tr>
+              <th>Channel (SOF)</th>
+              <th>Tarif MDR (%)</th>
+              <th>Nama Badan Hukum Partner</th>
+              <th>No. & Tgl PKS Transjakarta</th>
+              <th>No. & Tgl PKS Partner</th>
+              <th>Penanda Tangan Partner (Nama & Jabatan)</th>
+              <th>Penanda Tangan TJ (Nama & Jabatan)</th>
+              <th>Aksi</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">➕ Tambah Channel Pembayaran (SOF) Baru (Lengkap dengan Parser & Profil BAR)</div>
+      <p style="font-size:0.81rem; color:var(--muted); margin-top:0;">
+        Daftarkan SOF baru (misal QRIS, OVO, DANA, ShopeePay) beserta pemetaan kolom file partner dan profil Berita Acara Rekonsiliasinya agar langsung bisa menerbitkan BAR resmi.
+      </p>
+      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:10px; font-size:0.82rem;">
+        <div>
+          <label><b>1. Nama Kode SOF</b> (sesuai Metabase TJ)</label>
+          <input type="text" id="newSofName" placeholder="Contoh: OVO atau QRIS">
+        </div>
+        <div>
+          <label><b>2. Tarif MDR Final (%)</b> (incl. PPN)</label>
+          <input type="number" id="newSofMdr" step="0.01" value="0.70">
+        </div>
+        <div>
+          <label><b>3. Format File Partner</b></label>
+          <select id="newSofExt">
+            <option value="csv">CSV (.csv)</option>
+            <option value="xlsx">Excel (.xlsx / .xls)</option>
+            <option value="txt">Text Pipe/Delimited (.txt)</option>
+          </select>
+        </div>
+        <div>
+          <label><b>4. Kata Kunci Nama File</b> (opsional)</label>
+          <input type="text" id="newSofFilePattern" placeholder="Contoh: ovo atau qris">
+        </div>
+        <div>
+          <label><b>5. Kolom Invoice / Order ID</b></label>
+          <input type="text" id="newSofColInv" placeholder="Contoh: order_id / reference_no">
+        </div>
+        <div>
+          <label><b>6. Kolom Nominal Gross</b></label>
+          <input type="text" id="newSofColAmt" placeholder="Contoh: gross_amount / amount">
+        </div>
+        <div>
+          <label><b>7. Kolom Tanggal Transaksi</b></label>
+          <input type="text" id="newSofColDate" placeholder="Contoh: transaction_time / date">
+        </div>
+        <div>
+          <label><b>8. Kolom Status Sukses</b> (opsional)</label>
+          <input type="text" id="newSofColStat" placeholder="Contoh: status=settlement">
+        </div>
+        <div>
+          <label><b>9. Nama Badan Hukum Partner (BAR)</b></label>
+          <input type="text" id="newSofCompany" placeholder="Contoh: PT Visionet Internasional">
+        </div>
+        <div>
+          <label><b>10. No. & Tgl PKS Transjakarta</b></label>
+          <input type="text" id="newSofPksTj" placeholder="Contoh: HK.05.00/1800/PT.TJ/VIII/2025 tertanggal 10 Agustus 2025">
+        </div>
+        <div>
+          <label><b>11. No. & Tgl PKS Partner</b></label>
+          <input type="text" id="newSofPksPartner" placeholder="Contoh: 045/PKS-OVO/VIII/2025">
+        </div>
+        <div>
+          <label><b>12. Penanda Tangan Partner (Nama | Jabatan)</b></label>
+          <input type="text" id="newSofSignPartner" placeholder="Contoh: Budi Santoso | Head of Enterprise">
+        </div>
+        <div>
+          <label><b>13. Penanda Tangan TJ (Nama | Jabatan)</b></label>
+          <input type="text" id="newSofSignTj" value="Muhammad Pandito Pratama | Kepala Divisi Penjualan">
+        </div>
+      </div>
+      <div style="margin-top:12px;">
+        <button class="btn btn-primary" onclick="addCustomSof()">➕ Daftarkan SOF Baru & Profil BAR</button>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- MODAL TINDAK LANJUT MANUAL & BUKTI LAMPIRAN -->
+<div class="modal-backdrop" id="adjModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div>
+        <div style="font-weight:800; font-size:1.05rem;">⚖️ Tindak Lanjut & Penyesuaian Manual Selisih</div>
+        <div id="adjModalSub" style="font-size:0.78rem; color:var(--muted);">Invoice: -</div>
+      </div>
+      <button class="btn btn-sm" onclick="closeAdjModal()">✖ Tutup</button>
+    </div>
+
+    <div id="adjSummaryBox" class="info-box" style="margin-bottom:12px;"></div>
+
+    <div style="display:flex; flex-direction:column; gap:10px; font-size:0.82rem;">
+      <div>
+        <label><b>1. Pilih Perlakuan / Status Penyesuaian (Sesuai Perjanjian MDR)</b></label>
+        <select id="adjStatusSelect">
+          <option value="SETTLED_TO_TJ">1. Diakui Settled & Dibayarkan ke TJ → Koreksi Partner (+) • Kena MDR TJ</option>
+          <option value="TJ_DATA_MISSING">2. Data TJ Kurang / Failed (Partner Sukses Settle ke TJ) → Koreksi TJ (+) • Kena MDR TJ</option>
+          <option value="FAILED_REFUND_VOID">3. Gagal Settle / Refund / Void (Tidak Masuk ke TJ) → Batal Transaksi • Bebas MDR (Rp 0)</option>
+          <option value="PENDING_CLAIM_PARTNER">4. Klaim Kurang Bayar ke Partner (Belum Dibayar ke TJ) → Piutang Klaim • MDR Ditangguhkan</option>
+          <option value="CUTOFF_TIMING">5. Selisih Beda Hari (Cut-Off H-1 / H+1) → Timing Difference • MDR Ikut Pelimpahan</option>
+        </select>
+      </div>
+
+      <div style="display:grid; grid-template-columns:1fr 1fr; gap:8px;">
+        <div>
+          <label><b>2. Nominal Pokok Diakui (Rp)</b></label>
+          <input type="number" id="adjAmountInput" step="1">
+        </div>
+        <div>
+          <label><b>3. PIC Pembuat Penyesuaian (Wajib)</b></label>
+          <input type="text" id="adjPicName" placeholder="Nama lengkap petugas rekonsiliasi">
+        </div>
+      </div>
+
+      <div>
+        <label><b>4. Jabatan / Unit Kerja PIC</b></label>
+        <input type="text" id="adjPicRole" placeholder="Contoh: Staff Rekonsiliasi & Settlement - Divisi Penjualan">
+      </div>
+
+      <div>
+        <label><b>5. Catatan & Kronologi Pertanggungjawaban (Wajib)</b></label>
+        <textarea id="adjNotesInput" rows="3" placeholder="Tuliskan hasil pengecekan log sistem, nomor tiket eskalasi partner, atau referensi mutasi rekening koran..."></textarea>
+      </div>
+
+      <div>
+        <label><b>6. Lampirkan Bukti Pendukung (Gambar .jpg/.png atau .pdf, maks. 2 MB)</b></label>
+        <input type="file" id="adjAttachmentInput" accept=".jpg,.jpeg,.png,.pdf" onchange="handleAttachmentUpload(event)">
+        <div id="adjAttachmentStatus" style="font-size:0.76rem; color:var(--muted); margin-top:4px;">Belum ada file bukti dilampirkan.</div>
+      </div>
+
+      <div style="display:flex; justify-content:space-between; gap:8px; margin-top:8px; border-top:1px solid var(--border); padding-top:12px;">
+        <button class="btn btn-danger btn-sm" id="btnRevertAdj" onclick="revertAdjustment()" style="display:none;">↩️ Batalkan Penyesuaian Ini</button>
+        <div style="display:flex; gap:8px; margin-left:auto;">
+          <button class="btn" onclick="closeAdjModal()">Batal</button>
+          <button class="btn btn-primary" onclick="saveAdjustmentFromModal()">💾 Simpan Penyesuaian & Catat Audit</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PRATINJAU BUKTI LAMPIRAN -->
+<div class="modal-backdrop" id="previewModal">
+  <div class="modal-box" style="max-width:780px;">
+    <div class="modal-header">
+      <div style="font-weight:800; font-size:1rem;" id="previewModalTitle">📎 Bukti Lampiran Penyesuaian</div>
+      <div style="display:flex; gap:8px;">
+        <a id="previewDownloadLink" class="btn btn-sm btn-primary" download>📥 Unduh Bukti</a>
+        <button class="btn btn-sm" onclick="document.getElementById('previewModal').classList.remove('open')">✖ Tutup</button>
+      </div>
+    </div>
+    <div id="previewModalBody" style="text-align:center;"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================================
+// 1. KONFIGURASI DEFAULT, TARIF MDR, PROFIL BAR & PENYESUAIAN MANUAL
+// ============================================================================
+const SUBSIDI_PREFIXES = ["REG", "SHT", "ASS"];
+const NON_SUBSIDI_PREFIXES = ["RTS", "ORF", "ODJ"];
+const ALL_PREFIXES = [...SUBSIDI_PREFIXES, ...NON_SUBSIDI_PREFIXES];
+const PREFIX_REGEX = new RegExp(`Tije(\\d{4})(\\d{2})(\\d{2})\\d{2}(${ALL_PREFIXES.join("|")})`, "i");
+const FALLBACK_PREF_REGEX = new RegExp(`(${ALL_PREFIXES.join("|")})`, "i");
+
+const ADJ_STATUS_META = {
+  SETTLED_TO_TJ: {
+    label: "Diakui Settled & Dibayar ke TJ",
+    shortLabel: "✅ Settled ke TJ (Kena MDR)",
+    badgeClass: "pill-ok",
+    chargeMdr: true
+  },
+  TJ_DATA_MISSING: {
+    label: "Data TJ Kurang / Failed (Partner Settle ke TJ)",
+    shortLabel: "✅ Top-Up Data TJ (Kena MDR)",
+    badgeClass: "pill-ok",
+    chargeMdr: true
+  },
+  FAILED_REFUND_VOID: {
+    label: "Gagal Settle / Refund / Void (Tidak Masuk TJ)",
+    shortLabel: "🚫 Gagal/Refund (Bebas MDR)",
+    badgeClass: "pill-neutral",
+    chargeMdr: false
+  },
+  PENDING_CLAIM_PARTNER: {
+    label: "Klaim Kurang Bayar ke Partner (Pending Settlement)",
+    shortLabel: "⚠️ Klaim Partner (MDR Ditangguhkan)",
+    badgeClass: "pill-warn",
+    chargeMdr: false
+  },
+  CUTOFF_TIMING: {
+    label: "Selisih Beda Hari (Cut-Off H-1 / H+1)",
+    shortLabel: "🕒 Beda Hari Cut-Off",
+    badgeClass: "pill-amber",
+    chargeMdr: false
+  }
+};
+
+const DEFAULT_BAR_PROFILES = {
+  GOPAY: {
+    companyName: "PT Dompet Anak Bangsa",
+    brandLabel: 'E-WALLET “GOPAY”',
+    pksTj: "HK.05.00/1363/PT.TJ/VI/2025 tertanggal 11 Juni 2025",
+    pksPartner: "027/DAB/GO-PAY/JKT/PKS/VI/2025",
+    partnerSignerName: "Edwin Sutanto",
+    partnerSignerTitle: "Enterprise Payment Senior Manager",
+    tjSignerName: "Gatot Indra Koswara",
+    tjSignerTitle: "Plt. Kepala Divisi Penjualan"
+  },
+  BLU: {
+    companyName: "PT Bank Digital BCA",
+    brandLabel: 'E-WALLET “blu by BCA DIGITAL”',
+    pksTj: "HK.05.00/1600/PT.TJ/VII/2025",
+    pksPartner: "161/HKM/PKS-DB/VI/2025",
+    partnerSignerName: "Edwin Tirta",
+    partnerSignerTitle: "Kepala Divisi Retail & Digital Business",
+    tjSignerName: "Gatot Indra Koswara",
+    tjSignerTitle: "Plt. Kepala Divisi Penjualan"
+  },
+  KREDIVO: {
+    companyName: "PT Kredivo Finance Indonesia",
+    brandLabel: 'E-WALLET “KREDIVO”',
+    pksTj: "HK.1416.1 tertanggal 16 Juni 2025",
+    pksPartner: "-",
+    partnerSignerName: "Dwi Septiani",
+    partnerSignerTitle: "Kuasa Direktur",
+    tjSignerName: "Muhammad Pandito Pratama",
+    tjSignerTitle: "Kepala Divisi Penjualan"
+  }
+};
+
+const DEFAULT_CONFIG = {
+  mdrRates: {
+    GOPAY: 0.40,
+    BLU: 0.50,
+    KREDIVO: 0.40
+  },
+  barProfiles: JSON.parse(JSON.stringify(DEFAULT_BAR_PROFILES)),
+  customSofs: []
+};
+
+let appConfig = loadAppConfig();
+let manualAdjustments = loadManualAdjustments(); // Map key: "SOF|INVOICE_NO"
+let adjustmentHistoryLog = loadAdjustmentHistoryLog(); // Array of audit log entries
+
+function loadAppConfig() {
+  try {
+    const raw = localStorage.getItem("tj_reconhub_config_v5");
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return {
+        mdrRates: { ...DEFAULT_CONFIG.mdrRates, ...(parsed.mdrRates || {}) },
+        barProfiles: { ...JSON.parse(JSON.stringify(DEFAULT_BAR_PROFILES)), ...(parsed.barProfiles || {}) },
+        customSofs: Array.isArray(parsed.customSofs) ? parsed.customSofs : []
+      };
+    }
+  } catch (e) {}
+  return JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+}
+
+function persistAppConfig() {
+  localStorage.setItem("tj_reconhub_config_v5", JSON.stringify(appConfig));
+  renderSettingsTable();
+}
+
+function loadManualAdjustments() {
+  try {
+    const raw = localStorage.getItem("tj_reconhub_adjustments_v5");
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return {};
+}
+
+function persistManualAdjustments() {
+  localStorage.setItem("tj_reconhub_adjustments_v5", JSON.stringify(manualAdjustments));
+  localStorage.setItem("tj_reconhub_adj_log_v5", JSON.stringify(adjustmentHistoryLog));
+}
+
+function loadAdjustmentHistoryLog() {
+  try {
+    const raw = localStorage.getItem("tj_reconhub_adj_log_v5");
+    if (raw) return JSON.parse(raw);
+  } catch (e) {}
+  return [];
+}
+
+function getMdrRate(sof) {
+  const key = String(sof || "").toUpperCase().trim();
+  if (appConfig.mdrRates[key] !== undefined) return Number(appConfig.mdrRates[key]) || 0;
+  const custom = appConfig.customSofs.find(c => c.name === key);
+  return custom ? (Number(custom.mdrRate) || 0) : 0;
+}
+
+function getBarProfile(sof) {
+  const key = String(sof || "").toUpperCase().trim();
+  if (appConfig.barProfiles[key]) return appConfig.barProfiles[key];
+  return {
+    companyName: `PT Partner ${key}`,
+    brandLabel: `CHANNEL PEMBAYARAN “${key}”`,
+    pksTj: "HK.05.00/____/PT.TJ/____/2026",
+    pksPartner: "-",
+    partnerSignerName: "Nama Pejabat Partner",
+    partnerSignerTitle: "Jabatan Partner",
+    tjSignerName: "Muhammad Pandito Pratama",
+    tjSignerTitle: "Kepala Divisi Penjualan"
+  };
+}
+
+function calcMdr(gross, sof) {
+  const rate = getMdrRate(sof);
+  return Math.round(gross * (rate / 100));
+}
+
+// ============================================================================
+// 2. TERBILANG INDONESIA (ANGKA & TANGGAL BAR OTOMATIS)
+// ============================================================================
+function terbilangAngka(n) {
+  n = Math.floor(Math.abs(Number(n) || 0));
+  if (n === 0) return "nol";
+  const satuan = ["", "satu", "dua", "tiga", "empat", "lima", "enam", "tujuh", "delapan", "sembilan", "sepuluh", "sebelas"];
+  function konversi(x) {
+    if (x < 12) return satuan[x];
+    if (x < 20) return konversi(x - 10) + " belas";
+    if (x < 100) return konversi(Math.floor(x / 10)) + " puluh" + (x % 10 !== 0 ? " " + konversi(x % 10) : "");
+    if (x < 200) return "seratus" + (x - 100 !== 0 ? " " + konversi(x - 100) : "");
+    if (x < 1000) return konversi(Math.floor(x / 100)) + " ratus" + (x % 100 !== 0 ? " " + konversi(x % 100) : "");
+    if (x < 2000) return "seribu" + (x - 1000 !== 0 ? " " + konversi(x - 1000) : "");
+    if (x < 1000000) return konversi(Math.floor(x / 1000)) + " ribu" + (x % 1000 !== 0 ? " " + konversi(x % 1000) : "");
+    if (x < 1000000000) return konversi(Math.floor(x / 1000000)) + " juta" + (x % 1000000 !== 0 ? " " + konversi(x % 1000000) : "");
+    if (x < 1000000000000) return konversi(Math.floor(x / 1000000000)) + " milyar" + (x % 1000000000 !== 0 ? " " + konversi(x % 1000000000) : "");
+    return konversi(Math.floor(x / 1000000000000)) + " triliun" + (x % 1000000000000 !== 0 ? " " + konversi(x % 1000000000000) : "");
+  }
+  return konversi(n).replace(/\s+/g, " ").trim();
+}
+
+function capitalizeWords(str) {
+  return str.replace(/\b\w/g, l => l.toUpperCase());
+}
+
+function formatTanggalBarTerbilang(isoDateStr) {
+  const dt = isoDateStr ? new Date(isoDateStr + "T00:00:00") : new Date();
+  const hariArr = ["Minggu", "Senin", "Selasa", "Rabu", "Kamis", "Jumat", "Sabtu"];
+  const bulanArr = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober", "November", "Desember"];
+  const hari = hariArr[dt.getDay()];
+  const tgl = dt.getDate();
+  const bln = bulanArr[dt.getMonth()];
+  const thn = dt.getFullYear();
+  const dd = String(tgl).padStart(2, "0");
+  const mm = String(dt.getMonth() + 1).padStart(2, "0");
+  const tglKata = capitalizeWords(terbilangAngka(tgl));
+  const thnKata = capitalizeWords(terbilangAngka(thn));
+  return `Pada hari ini ${hari} tanggal ${tglKata} Bulan ${bln} tahun ${thnKata} (${dd}-${mm}-${thn})`;
+}
+
+// ============================================================================
+// 3. INDEXEDDB + SQLITE (SQL.JS WEBASSEMBLY ENGINE)
+// ============================================================================
+const DB_NAME = "TJ_ReconHub_DB_v5";
+const DB_VERSION = 1;
+const STORE_NAME = "recon_snapshots";
+let dbInstance = null;
+let SQL_ENGINE = null;
+
+async function initSqlJsEngine() {
+  const badge = document.getElementById("sqliteStatusBadge");
+  try {
+    if (typeof initSqlJs === "function") {
+      SQL_ENGINE = await initSqlJs({
+        locateFile: file => `https://cdnjs.cloudflare.com/ajax/libs/sql.js/1.10.3/${file}`
+      });
+      badge.textContent = "⚡ SQLite Engine: Siap (.sqlite)";
+      badge.className = "status-pill pill-ok";
+    } else {
+      badge.textContent = "⚡ SQLite: Offline Mode (IndexedDB Aktif)";
+    }
+  } catch (e) {
+    badge.textContent = "⚡ SQLite: Offline Mode (IndexedDB Aktif)";
+  }
+}
+
+function initIndexedDB() {
+  return new Promise((resolve, reject) => {
+    const req = indexedDB.open(DB_NAME, DB_VERSION);
+    req.onupgradeneeded = (e) => {
+      const db = e.target.result;
+      if (!db.objectStoreNames.contains(STORE_NAME)) {
+        const store = db.createObjectStore(STORE_NAME, { keyPath: "id" });
+        store.createIndex("savedAt", "savedAt", { unique: false });
+      }
+    };
+    req.onsuccess = (e) => {
+      dbInstance = e.target.result;
+      refreshDbUI();
+      resolve(dbInstance);
+    };
+    req.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbGetAll() {
+  return new Promise((resolve) => {
+    if (!dbInstance) return resolve([]);
+    const tx = dbInstance.transaction(STORE_NAME, "readonly");
+    const req = tx.objectStore(STORE_NAME).getAll();
+    req.onsuccess = () => resolve((req.result || []).sort((a, b) => b.savedAt.localeCompare(a.savedAt)));
+    req.onerror = () => resolve([]);
+  });
+}
+
+function dbPut(record) {
+  return new Promise((resolve, reject) => {
+    const tx = dbInstance.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).put(record);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+function dbDelete(id) {
+  return new Promise((resolve, reject) => {
+    const tx = dbInstance.transaction(STORE_NAME, "readwrite");
+    tx.objectStore(STORE_NAME).delete(id);
+    tx.oncomplete = () => resolve();
+    tx.onerror = (e) => reject(e.target.error);
+  });
+}
+
+async function refreshDbUI() {
+  const rows = await dbGetAll();
+  document.getElementById("dbCountTop").textContent = rows.length;
+  document.getElementById("dbBadge").textContent = `🗄️ Database: ${rows.length} Arsip Tersimpan`;
+  renderDbHistoryTable(rows);
+}
+
+async function buildSqliteDatabaseFromHistory() {
+  if (!SQL_ENGINE) {
+    throw new Error("Library SQLite (sql.js) belum termuat. Pastikan ada koneksi internet saat pertama membuka file HTML atau gunakan Backup JSON.");
+  }
+  const db = new SQL_ENGINE.Database();
+  db.run(`
+    CREATE TABLE recon_sessions (
+      id TEXT PRIMARY KEY,
+      saved_at TEXT,
+      period_label TEXT,
+      start_date TEXT,
+      end_date TEXT,
+      sof_filter TEXT,
+      tot_tj REAL,
+      tot_partner REAL,
+      tot_selisih REAL,
+      tot_mdr_partner REAL,
+      mismatch_count INTEGER,
+      snapshot_json TEXT
+    );
+    CREATE TABLE daily_rekap (
+      session_id TEXT,
+      kategori TEXT,
+      tanggal TEXT,
+      tj_total_trx INTEGER,
+      tj_total_nominal REAL,
+      mdr_tj REAL,
+      partner_trx INTEGER,
+      partner_nominal REAL,
+      mdr_partner REAL,
+      selisih_trx INTEGER,
+      selisih_nominal REAL,
+      selisih_mdr REAL
+    );
+    CREATE TABLE sof_summary (
+      session_id TEXT,
+      sof TEXT,
+      tarif_mdr_pct TEXT,
+      tj_trx INTEGER,
+      tj_subsidi REAL,
+      tj_non_subsidi REAL,
+      tj_total_nominal REAL,
+      mdr_tj REAL,
+      partner_trx INTEGER,
+      partner_total_nominal REAL,
+      mdr_dibayar_tj REAL,
+      selisih_nominal REAL,
+      selisih_mdr REAL,
+      status TEXT
+    );
+    CREATE TABLE invoice_differences (
+      session_id TEXT,
+      tx_date TEXT,
+      sof TEXT,
+      kategori TEXT,
+      prefix TEXT,
+      invoice_no TEXT,
+      app_amt REAL,
+      partner_amt REAL,
+      diff_amt REAL,
+      keterangan TEXT,
+      adj_status TEXT,
+      adj_pic TEXT,
+      adj_notes TEXT
+    );
+    CREATE TABLE adjustment_audit_log (
+      log_id TEXT PRIMARY KEY,
+      invoice_no TEXT,
+      sof TEXT,
+      tx_date TEXT,
+      kategori TEXT,
+      adj_status TEXT,
+      adj_status_label TEXT,
+      adjusted_amount REAL,
+      mdr_impact REAL,
+      pic_name TEXT,
+      pic_role TEXT,
+      updated_at TEXT,
+      notes TEXT,
+      attachment_name TEXT,
+      attachment_data TEXT
+    );
+    CREATE TABLE app_config (
+      key TEXT PRIMARY KEY,
+      value_json TEXT
+    );
+  `);
+
+  db.run("INSERT INTO app_config (key, value_json) VALUES (?, ?)", ["config_v5", JSON.stringify(appConfig)]);
+
+  const stmtLog = db.prepare("INSERT INTO adjustment_audit_log VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+  for (const lg of adjustmentHistoryLog) {
+    stmtLog.run([
+      lg.logId, lg.invoice_no, lg.sof, lg.tx_date, lg.kategori, lg.adjStatus,
+      lg.adjStatusLabel, lg.adjustedAmount, lg.mdrImpact, lg.picName, lg.picRole,
+      lg.updatedAt, lg.notes, lg.attachmentName || "", lg.attachmentData || ""
+    ]);
+  }
+  stmtLog.free();
+
+  const rows = await dbGetAll();
+  const stmtSess = db.prepare("INSERT INTO recon_sessions VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
+  const stmtDaily = db.prepare("INSERT INTO daily_rekap VALUES (?,?,?,?,?,?,?,?,?,?,?,?)");
+  const stmtSof = db.prepare("INSERT INTO sof_summary VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)");
+  const stmtDiff = db.prepare("INSERT INTO invoice_differences VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)");
+
+  for (const r of rows) {
+    stmtSess.run([
+      r.id, r.savedAt, r.periodLabel, r.sDate, r.eDate, r.sofFilter,
+      r.totTj, r.totPt, r.totSelisih, r.totMdrPt, r.mismatchCount, JSON.stringify(r.snapshot)
+    ]);
+    const st = r.snapshot || {};
+    (st.dailySub || []).forEach(d => {
+      stmtDaily.run([
+        r.id, "SUBSIDI", d.Tanggal, d.TJ_Total_Trx, d.TJ_Total_Nominal, d.MDR_TJ,
+        d.Partner_Trx, d.Partner_Nominal, d.MDR_Partner, d.Selisih_Trx, d.Selisih_Nominal, d.Selisih_MDR
+      ]);
+    });
+    (st.dailyNonSub || []).forEach(d => {
+      stmtDaily.run([
+        r.id, "NON_SUBSIDI", d.Tanggal, d.TJ_Total_Trx, d.TJ_Total_Nominal, d.MDR_TJ,
+        d.Partner_Trx, d.Partner_Nominal, d.MDR_Partner, d.Selisih_Trx, d.Selisih_Nominal, d.Selisih_MDR
+      ]);
+    });
+    (st.sofSummary || []).forEach(s => {
+      stmtSof.run([
+        r.id, s.SOF, s.Tarif_MDR_Persen, s.TJ_Trx, s.TJ_Subsidi, s.TJ_Non_Subsidi,
+        s.TJ_Total_Nominal, s.MDR_TJ, s.Partner_Trx, s.Partner_Total_Nominal, s.MDR_Dibayar_TJ,
+        s.Selisih_Nominal, s.Selisih_MDR, s.Status
+      ]);
+    });
+    (st.diffList || []).forEach(df => {
+      stmtDiff.run([
+        r.id, df.tx_date, df.sof, df.kategori, df.prefix, df.invoice_no,
+        df.app_amt, df.partner_amt, df.diff_amt, df.keterangan,
+        df.adj_status || "", df.adj_pic || "", df.adj_notes || ""
+      ]);
+    });
+  }
+
+  stmtSess.free();
+  stmtDaily.free();
+  stmtSof.free();
+  stmtDiff.free();
+  return db;
+}
+
+async function exportSQLiteFile() {
+  try {
+    const db = await buildSqliteDatabaseFromHistory();
+    const binaryArray = db.export();
+    db.close();
+    const blob = new Blob([binaryArray], { type: "application/x-sqlite3" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `db_rekon_tj_${new Date().toISOString().slice(0, 10)}.sqlite`;
+    a.click();
+  } catch (err) {
+    alert(err.message);
+  }
+}
+
+function importSQLiteFile(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (!SQL_ENGINE) {
+    return alert("SQLite Engine belum siap. Silakan muat ulang halaman dengan koneksi internet.");
+  }
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const u8 = new Uint8Array(e.target.result);
+      const db = new SQL_ENGINE.Database(u8);
+
+      try {
+        const cfgRes = db.exec("SELECT value_json FROM app_config WHERE key IN ('config_v5','config_v4')");
+        if (cfgRes.length && cfgRes[0].values.length) {
+          const parsedCfg = JSON.parse(cfgRes[0].values[0][0]);
+          appConfig = {
+            mdrRates: { ...DEFAULT_CONFIG.mdrRates, ...(parsedCfg.mdrRates || {}) },
+            barProfiles: { ...JSON.parse(JSON.stringify(DEFAULT_BAR_PROFILES)), ...(parsedCfg.barProfiles || {}) },
+            customSofs: Array.isArray(parsedCfg.customSofs) ? parsedCfg.customSofs : []
+          };
+          persistAppConfig();
+        }
+      } catch (_) {}
+
+      try {
+        const logRes = db.exec("SELECT log_id, invoice_no, sof, tx_date, kategori, adj_status, adj_status_label, adjusted_amount, mdr_impact, pic_name, pic_role, updated_at, notes, attachment_name, attachment_data FROM adjustment_audit_log");
+        if (logRes.length && logRes[0].values.length) {
+          for (const row of logRes[0].values) {
+            const entry = {
+              logId: row[0], invoice_no: row[1], sof: row[2], tx_date: row[3], kategori: row[4],
+              adjStatus: row[5], adjStatusLabel: row[6], adjustedAmount: Number(row[7]) || 0,
+              mdrImpact: Number(row[8]) || 0, picName: row[9], picRole: row[10],
+              updatedAt: row[11], notes: row[12], attachmentName: row[13], attachmentData: row[14]
+            };
+            if (!adjustmentHistoryLog.some(x => x.logId === entry.logId)) {
+              adjustmentHistoryLog.push(entry);
+            }
+          }
+          persistManualAdjustments();
+        }
+      } catch (_) {}
+
+      const res = db.exec("SELECT id, saved_at, period_label, start_date, end_date, sof_filter, tot_tj, tot_partner, tot_selisih, tot_mdr_partner, mismatch_count, snapshot_json FROM recon_sessions");
+      let importedCount = 0;
+      if (res.length && res[0].values.length) {
+        for (const row of res[0].values) {
+          const rec = {
+            id: row[0], savedAt: row[1], periodLabel: row[2], sDate: row[3], eDate: row[4],
+            sofFilter: row[5], totTj: Number(row[6]) || 0, totPt: Number(row[7]) || 0,
+            totSelisih: Number(row[8]) || 0, totMdrPt: Number(row[9]) || 0,
+            mismatchCount: Number(row[10]) || 0, snapshot: JSON.parse(row[11])
+          };
+          await dbPut(rec);
+          importedCount++;
+        }
+      }
+      db.close();
+      await refreshDbUI();
+      renderAuditLogTable();
+      alert(`✅ Berhasil memuat ${importedCount} sesi rekonsiliasi & log audit dari file SQLite (${file.name})!`);
+      switchTab("tab-db");
+    } catch (err) {
+      alert("Gagal membaca file SQLite: " + err.message);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+async function runQuickSql(presetSql) {
+  if (presetSql) document.getElementById("sqlQueryInput").value = presetSql;
+  const query = document.getElementById("sqlQueryInput").value.trim();
+  if (!query) return;
+  try {
+    const db = await buildSqliteDatabaseFromHistory();
+    const results = db.exec(query);
+    db.close();
+    const wrap = document.getElementById("sqlConsoleOutput");
+    if (!results.length || !results[0].values.length) {
+      wrap.innerHTML = `<div style="padding:12px; color:var(--muted); font-size:0.82rem;">Query berhasil dijalankan, 0 baris dikembalikan.</div>`;
+      return;
+    }
+    const cols = results[0].columns;
+    const rows = results[0].values.map(vals => {
+      const obj = {};
+      cols.forEach((c, i) => { obj[c] = vals[i]; });
+      return obj;
+    });
+    const moneyCols = ["tot_tj", "tot_partner", "tot_selisih", "tot_mdr_partner", "app_amt", "partner_amt", "diff_amt", "tj_total_nominal", "mdr_tj", "partner_total_nominal", "mdr_dibayar_tj", "selisih_mdr", "adjusted_amount", "mdr_impact"];
+    wrap.innerHTML = renderTableHTML(rows, false, moneyCols, ["mismatch_count"]);
+  } catch (err) {
+    document.getElementById("sqlConsoleOutput").innerHTML = `<div style="padding:12px; color:var(--red); font-size:0.82rem;"><b>SQL Error:</b> ${err.message}</div>`;
+  }
+}
+
+// ============================================================================
+// 4. PARSER MULTI-FORMAT (CSV, TXT, XLSX)
+// ============================================================================
+let rawTxAll = [];
+let rawRkAll = [];
+let currentSofFilter = "SEMUA SOF";
+let computedState = null;
+let dailyChartObj = null;
+
+// ===== LAPORAN KUALITAS IMPORT (v5.1) =====
+const IMPORT_DETAIL_CAP = 5000;
+let importReport = null;
+function resetImportReport() {
+  importReport = {
+    skipCounts: new Map(), skipDetails: [],
+    dups: [], dupSame: 0, dupDiff: 0,
+    assumedGroups: new Map(), assumed: [], assumedCount: 0
+  };
+}
+resetImportReport();
+
+function escHtml(v) {
+  return String(v === null || v === undefined ? "" : v)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+}
+
+function logSkip(file, reason, info) {
+  if (!importReport) resetImportReport();
+  const amount = Number(info && info.amount) || 0;
+  const k = `${file}||${reason}`;
+  const cur = importReport.skipCounts.get(k) || { File: file, Alasan: reason, Jumlah_Baris: 0, Nominal: 0 };
+  cur.Jumlah_Baris += 1;
+  cur.Nominal += amount;
+  importReport.skipCounts.set(k, cur);
+  if (importReport.skipDetails.length < IMPORT_DETAIL_CAP) {
+    importReport.skipDetails.push({
+      File: file, Alasan: reason,
+      Invoice: (info && info.invoice) || "", SOF: (info && info.sof) || "", Nominal: amount
+    });
+  }
+}
+
+function logAssumedPrefix(file, invoice, sof, amount, assumedAs) {
+  if (!importReport) resetImportReport();
+  const r = importReport;
+  r.assumedCount += 1;
+  const k = `${file}||${assumedAs}`;
+  const cur = r.assumedGroups.get(k) || { File: file, Diasumsikan_Sebagai: assumedAs, Jumlah_Baris: 0, Nominal: 0 };
+  cur.Jumlah_Baris += 1;
+  cur.Nominal += Number(amount) || 0;
+  r.assumedGroups.set(k, cur);
+  if (r.assumed.length < IMPORT_DETAIL_CAP) {
+    r.assumed.push({ File: file, Invoice: invoice, SOF: sof, Nominal: Number(amount) || 0, Diasumsikan_Sebagai: assumedAs });
+  }
+}
+
+// Tentukan prefix. Nilai fallback tetap dipakai agar total konsisten, tetapi SELALU dilaporkan.
+function pickPrefix(info, colPref, fallback, ctx) {
+  let prefix = colPref || info.prefix;
+  if (!prefix) {
+    prefix = fallback;
+    logAssumedPrefix(ctx.file, ctx.invoice, ctx.sof, ctx.amount, `${fallback} (prefix tidak ditemukan di nomor invoice)`);
+  } else if (!ALL_PREFIXES.includes(prefix)) {
+    logAssumedPrefix(ctx.file, ctx.invoice, ctx.sof, ctx.amount, `${prefix} (di luar daftar prefix, dihitung Non-Subsidi)`);
+  }
+  return prefix;
+}
+
+// Masukkan ke peta transaksi + deteksi duplikat.
+function addTxToMap(txMap, p) {
+  const k = `${p.source_type}|${p.sof}|${p.invoice_no}|${p.status}`;
+  const prev = txMap.get(k);
+  if (prev) {
+    const same = Math.abs((prev.gross_amount || 0) - (p.gross_amount || 0)) < 0.01;
+    if (same) importReport.dupSame += 1; else importReport.dupDiff += 1;
+    if (importReport.dups.length < IMPORT_DETAIL_CAP) {
+      importReport.dups.push({
+        Jenis: same ? "Duplikat identik (baris kedua diabaikan)" : "Nominal berbeda (baris terakhir dipakai, CEK MANUAL)",
+        Sumber: p.source_type, SOF: p.sof, Invoice: p.invoice_no, Status: p.status,
+        Nominal_Sebelumnya: prev.gross_amount, Nominal_Baru: p.gross_amount,
+        File_Sebelumnya: prev.raw_file, File_Baru: p.raw_file
+      });
+    }
+    if (same) return; // pertahankan baris pertama
+  }
+  txMap.set(k, p);
+}
+
+function filterAllowedSof(list, allowed, file) {
+  return list.filter(p => {
+    if (allowed.has(p.sof)) return true;
+    logSkip(file, `SOF "${p.sof}" tidak terdaftar (bukan GOPAY/BLU/KREDIVO/SOF custom)`, { invoice: p.invoice_no, sof: p.sof, amount: p.gross_amount });
+    return false;
+  });
+}
+
+function renderImportIssues() {
+  const box = document.getElementById("importIssuesBox");
+  if (!box || !importReport) return;
+  const r = importReport;
+  const skipRows = Array.from(r.skipCounts.values());
+  const skipTotal = skipRows.reduce((a, x) => a + x.Jumlah_Baris, 0);
+  const assumedRows = Array.from(r.assumedGroups.values());
+  box.style.display = "block";
+  if (!skipTotal && !r.dupSame && !r.dupDiff && !r.assumedCount) {
+    box.innerHTML = `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; border:1px solid var(--border);">✅ Tidak ada baris dilewati, duplikat, maupun prefix yang diasumsikan.</div>`;
+    return;
+  }
+  const fmt = n => Math.round(n).toLocaleString("id-ID");
+  let h = `<div style="margin-top:6px; padding:6px 8px; border-radius:6px; border:1px solid #f59e0b; background:rgba(245,158,11,0.08);">`;
+  h += `<div style="font-weight:700;">⚠️ Kualitas Import — perlu dicek</div>`;
+  if (r.assumedCount) {
+    h += `<div style="margin-top:4px;"><b>${r.assumedCount.toLocaleString("id-ID")}</b> baris prefix tidak dikenali (tetap dihitung, klasifikasi diasumsikan):</div>`;
+    h += assumedRows.slice(0, 5).map(x => `<div style="padding-left:8px;">• ${escHtml(x.File)} → ${escHtml(x.Diasumsikan_Sebagai)}: ${x.Jumlah_Baris} baris, Rp ${fmt(x.Nominal)}</div>`).join("");
+  }
+  if (r.dupDiff || r.dupSame) {
+    h += `<div style="margin-top:4px;"><b>Duplikat invoice:</b> ${r.dupSame} identik (diabaikan), <b style="color:#dc2626;">${r.dupDiff} dengan nominal berbeda</b> (baris terakhir dipakai).</div>`;
+  }
+  if (skipTotal) {
+    h += `<div style="margin-top:4px;"><b>${skipTotal.toLocaleString("id-ID")}</b> baris dilewati:</div>`;
+    h += skipRows.sort((a, b) => b.Jumlah_Baris - a.Jumlah_Baris).slice(0, 6)
+      .map(x => `<div style="padding-left:8px;">• ${escHtml(x.Alasan)} — ${x.Jumlah_Baris} baris <span style="color:var(--muted);">(${escHtml(x.File)})</span></div>`).join("");
+    if (skipRows.length > 6) h += `<div style="padding-left:8px; color:var(--muted);">… dan ${skipRows.length - 6} alasan lain (lihat laporan)</div>`;
+  }
+  h += `<button class="btn btn-sm" style="margin-top:6px;" onclick="downloadImportReport()">📥 Unduh Laporan Import (.xlsx)</button></div>`;
+  box.innerHTML = h;
+}
+
+function downloadImportReport() {
+  if (!importReport) return;
+  const r = importReport;
+  const wb = XLSX.utils.book_new();
+  const none = [{ Info: "Tidak ada data" }];
+  const summary = [];
+  Array.from(r.skipCounts.values()).forEach(x => summary.push({ Kategori: "Baris dilewati", File: x.File, Keterangan: x.Alasan, Jumlah_Baris: x.Jumlah_Baris, Nominal: x.Nominal }));
+  Array.from(r.assumedGroups.values()).forEach(x => summary.push({ Kategori: "Prefix diasumsikan", File: x.File, Keterangan: x.Diasumsikan_Sebagai, Jumlah_Baris: x.Jumlah_Baris, Nominal: x.Nominal }));
+  if (r.dupSame) summary.push({ Kategori: "Duplikat", File: "(semua file)", Keterangan: "Identik (diabaikan)", Jumlah_Baris: r.dupSame, Nominal: "" });
+  if (r.dupDiff) summary.push({ Kategori: "Duplikat", File: "(semua file)", Keterangan: "Nominal berbeda (baris terakhir dipakai)", Jumlah_Baris: r.dupDiff, Nominal: "" });
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary.length ? summary : none), "1_Ringkasan");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r.skipDetails.length ? r.skipDetails : none), "2_Dilewati");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r.dups.length ? r.dups : none), "3_Duplikat");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(r.assumed.length ? r.assumed : none), "4_Prefix_Diasumsikan");
+  XLSX.writeFile(wb, `Laporan_Import_TJ_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+// ===== PARSER ANGKA (format Indonesia & internasional) =====
+// Aturan pemisah:
+//  - ada titik & koma  -> yang paling kanan = desimal, satunya ribuan ("1.500.000,50" / "1,500,000.00")
+//  - hanya koma        -> >1 koma = ribuan; 1 koma dgn pola "d{1,3},ddd" = ribuan ("1,500"); selain itu desimal ("1500,5")
+//  - hanya titik       -> >1 titik = ribuan; 1 titik dgn pola "d{1,3}.ddd" = ribuan ("15.000"); selain itu desimal ("1500.50")
+//  - "(1.000)", "-1.000", "1.000-" = negatif
+function cleanNumber(val) {
+  if (typeof val === "number") return isFinite(val) ? val : 0;
+  if (val === null || val === undefined) return 0;
+  let s = String(val).trim();
+  if (!s) return 0;
+  let neg = false;
+  if (/^\(.*\)$/.test(s)) { neg = true; s = s.slice(1, -1); }
+  s = s.replace(/Rp\.?|IDR/gi, "").replace(/\s/g, "");
+  if (/^-/.test(s) || /-$/.test(s)) neg = true;
+  s = s.replace(/[^0-9.,]/g, "");
+  if (!s) return 0;
+
+  const dots = (s.match(/\./g) || []).length;
+  const commas = (s.match(/,/g) || []).length;
+  let decSep = "";
+  if (dots && commas) {
+    decSep = s.lastIndexOf(".") > s.lastIndexOf(",") ? "." : ",";
+  } else if (commas) {
+    if (commas === 1) decSep = (/^\d{1,3},\d{3}$/.test(s) && !/^0,/.test(s)) ? "" : ",";
+  } else if (dots) {
+    if (dots === 1) decSep = (/^\d{1,3}\.\d{3}$/.test(s) && !/^0\./.test(s)) ? "" : ".";
+  }
+  let intPart = s, decPart = "";
+  if (decSep) {
+    const idx = s.lastIndexOf(decSep);
+    intPart = s.slice(0, idx);
+    decPart = s.slice(idx + 1);
+  }
+  intPart = intPart.replace(/[.,]/g, "");
+  decPart = decPart.replace(/[.,]/g, "");
+  const n = parseFloat((intPart || "0") + (decPart ? "." + decPart : ""));
+  if (!isFinite(n)) return 0;
+  return neg ? -n : n;
+}
+
+function extractInvInfo(inv) {
+  const s = String(inv || "").trim();
+  const m = s.match(PREFIX_REGEX);
+  if (m) {
+    return { invDate: `${m[1]}-${m[2]}-${m[3]}`, prefix: m[4].toUpperCase() };
+  }
+  const fb = s.match(FALLBACK_PREF_REGEX);
+  return { invDate: "", prefix: fb ? fb[1].toUpperCase() : "" };
+}
+
+const REPORT_TZ_OFFSET_HOURS = 7; // WIB: timestamp ber-zona (Z / +00:00) dikonversi ke tanggal WIB
+const BULAN_ID = {
+  jan: 1, januari: 1, feb: 2, februari: 2, mar: 3, maret: 3, apr: 4, april: 4, mei: 5, may: 5,
+  jun: 6, juni: 6, jul: 7, juli: 7, agu: 8, agt: 8, agustus: 8, aug: 8, sep: 9, sept: 9, september: 9,
+  okt: 10, oktober: 10, oct: 10, nov: 11, november: 11, des: 12, desember: 12, dec: 12
+};
+
+function toIsoYMD(y, m, d) {
+  y = Number(y); m = Number(m); d = Number(d);
+  if (!(y >= 1990 && y <= 2100) || !(m >= 1 && m <= 12) || !(d >= 1 && d <= 31)) return "";
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return "";
+  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+}
+
+// Urutan deteksi: Date object -> serial Excel / yyyymmdd -> ISO ber-zona (konversi WIB) -> ISO biasa
+// -> dd/mm/yyyy (konvensi Indonesia) -> yyyy/mm/dd -> teks bulan -> fallback Date()
+function parseDateStr(raw, fallbackDate) {
+  const fb = fallbackDate || "";
+  if (raw === null || raw === undefined || raw === "") return fb;
+
+  if (raw instanceof Date) {
+    if (isNaN(raw.getTime())) return fb;
+    return toIsoYMD(raw.getFullYear(), raw.getMonth() + 1, raw.getDate()) || fb;
+  }
+
+  const s = String(raw).trim();
+  if (!s) return fb;
+
+  if (typeof raw === "number" || /^\d+(\.\d+)?$/.test(s)) {
+    const n = Number(s);
+    if (n >= 20000 && n <= 80000) { // serial tanggal Excel (± tahun 1954-2118)
+      const dt = new Date(Date.UTC(1899, 11, 30) + Math.floor(n) * 86400000);
+      return toIsoYMD(dt.getUTCFullYear(), dt.getUTCMonth() + 1, dt.getUTCDate()) || fb;
+    }
+    const c8 = s.match(/^(\d{4})(\d{2})(\d{2})$/);
+    if (c8) return toIsoYMD(c8[1], c8[2], c8[3]) || fb;
+    return fb; // angka lain bukan tanggal
+  }
+
+  const isoTz = s.match(/^(\d{4}-\d{2}-\d{2})[T ](\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?)\s*(Z|UTC|[+-]\d{2}:?\d{2})$/i);
+  if (isoTz) {
+    let off = isoTz[3].toUpperCase();
+    if (off === "UTC") off = "Z";
+    if (off !== "Z" && off.indexOf(":") === -1) off = off.slice(0, 3) + ":" + off.slice(3);
+    const ms = Date.parse(`${isoTz[1]}T${isoTz[2]}${off}`);
+    if (!isNaN(ms)) {
+      const w = new Date(ms + REPORT_TZ_OFFSET_HOURS * 3600000);
+      return toIsoYMD(w.getUTCFullYear(), w.getUTCMonth() + 1, w.getUTCDate()) || fb;
+    }
+  }
+
+  let m = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (m) return toIsoYMD(m[1], m[2], m[3]) || fb;
+
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{4})/); // DD/MM/YYYY
+  if (m) return toIsoYMD(m[3], m[2], m[1]) || fb;
+
+  m = s.match(/^(\d{4})[\/.](\d{1,2})[\/.](\d{1,2})/);
+  if (m) return toIsoYMD(m[1], m[2], m[3]) || fb;
+
+  m = s.match(/^(\d{1,2})[\s\-]([A-Za-z]+)\.?[\s\-,]+(\d{4})/); // 5 Nov 2026 / 05-Nov-2026
+  if (m && BULAN_ID[m[2].toLowerCase()]) return toIsoYMD(m[3], BULAN_ID[m[2].toLowerCase()], m[1]) || fb;
+
+  m = s.match(/^([A-Za-z]+)\.?\s+(\d{1,2}),?\s+(\d{4})/); // Nov 5, 2026
+  if (m && BULAN_ID[m[1].toLowerCase()]) return toIsoYMD(m[3], BULAN_ID[m[1].toLowerCase()], m[2]) || fb;
+
+  const dt = new Date(s);
+  if (!isNaN(dt.getTime())) return toIsoYMD(dt.getFullYear(), dt.getMonth() + 1, dt.getDate()) || fb;
+  return fb;
+}
+
+function parseDelimitedText(text, forcedSep = null) {
+  const lines = text.replace(/\r\n/g, "\n").replace(/\r/g, "\n").split("\n").filter(l => l.trim() !== "");
+  if (!lines.length) return [];
+  let startIdx = 0;
+  let sep = forcedSep;
+  if (lines[0].toLowerCase().startsWith("sep=") && lines[0].length <= 8) {
+    sep = lines[0].split("=")[1].trim();
+    startIdx = 1;
+  }
+  if (!sep) {
+    const h = lines[startIdx] || "";
+    const cComma = (h.match(/,/g) || []).length;
+    const cSemi = (h.match(/;/g) || []).length;
+    const cPipe = (h.match(/\|/g) || []).length;
+    const cTab = (h.match(/\t/g) || []).length;
+    sep = ",";
+    if (cPipe > cComma && cPipe >= cSemi) sep = "|";
+    else if (cSemi > cComma) sep = ";";
+    else if (cTab > cComma) sep = "\t";
+  }
+
+  function splitLine(line) {
+    const out = [];
+    let cur = "";
+    let inQuotes = false;
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i];
+      if (ch === '"') {
+        if (inQuotes && line[i + 1] === '"') { cur += '"'; i++; }
+        else inQuotes = !inQuotes;
+      } else if (ch === sep && !inQuotes) {
+        out.push(cur.trim());
+        cur = "";
+      } else {
+        cur += ch;
+      }
+    }
+    out.push(cur.trim());
+    return out;
+  }
+
+  const headers = splitLine(lines[startIdx]).map(h => h.replace(/^"|"$/g, "").trim());
+  const rows = [];
+  for (let i = startIdx + 1; i < lines.length; i++) {
+    const vals = splitLine(lines[i]);
+    if (vals.length === 1 && vals[0] === "") continue;
+    const obj = {};
+    headers.forEach((h, idx) => { obj[h] = vals[idx] !== undefined ? vals[idx] : ""; });
+    rows.push(obj);
+  }
+  return rows;
+}
+
+function getColCI(row, candidates) {
+  const keys = Object.keys(row);
+  for (const cand of candidates) {
+    const found = keys.find(k => k.toLowerCase().trim() === cand.toLowerCase().trim());
+    if (found !== undefined) return row[found];
+  }
+  return undefined;
+}
+
+function parseMetabaseRows(rows, filename) {
+  const out = [];
+  for (const r of rows) {
+    const statRaw = String(getColCI(r, ["status_pembayaran"]) || "").trim();
+    const stat = statRaw.toLowerCase();
+    const sof = String(getColCI(r, ["metode_pembayaran"]) || "").toUpperCase().trim();
+    const inv = String(getColCI(r, ["nomor_invoice"]) || "").trim();
+    const gross = cleanNumber(getColCI(r, ["total_nominal"]));
+    if (stat && stat !== "paid") { logSkip(filename, `Status pembayaran bukan "paid" (${statRaw})`, { invoice: inv, sof, amount: gross }); continue; }
+    if (!inv) { logSkip(filename, "Nomor invoice kosong", { invoice: inv, sof, amount: gross }); continue; }
+    if (!sof) { logSkip(filename, "Metode pembayaran (SOF) kosong", { invoice: inv, sof, amount: gross }); continue; }
+
+    const info = extractInvInfo(inv);
+    const colPref = String(getColCI(r, ["prefix"]) || "").toUpperCase().trim();
+    const prefix = pickPrefix(info, colPref, "REG", { file: filename, invoice: inv, sof, amount: gross });
+    const txDate = parseDateStr(getColCI(r, ["waktu_pemesanan"]), info.invDate);
+    const kategori = SUBSIDI_PREFIXES.includes(prefix) ? "SUBSIDI" : "NON_SUBSIDI";
+
+    out.push({
+      source_type: "APP", sof, kategori, prefix, tx_date: txDate,
+      invoice_no: inv, gross_amount: gross, status: "paid", raw_file: filename
+    });
+  }
+  return out;
+}
+
+function parseGopayRows(rows, filename) {
+  const out = [];
+  if (!rows.length) return out;
+  const colsLower = Object.keys(rows[0]).map(c => c.toLowerCase().trim());
+
+  if (colsLower.includes("nomor pesanan")) {
+    for (const r of rows) {
+      const inv = String(getColCI(r, ["nomor pesanan"]) || "").trim();
+      const gross = cleanNumber(getColCI(r, ["penjualan"]));
+      const ref = String(getColCI(r, ["refund"]) || "").toLowerCase().trim();
+      if (ref === "true") { logSkip(filename, "Baris refund (Refund = true)", { invoice: inv, sof: "GOPAY", amount: gross }); continue; }
+      if (!inv) { logSkip(filename, "Nomor pesanan kosong", { invoice: inv, sof: "GOPAY", amount: gross }); continue; }
+      const info = extractInvInfo(inv);
+      const prefix = pickPrefix(info, "", "REG", { file: filename, invoice: inv, sof: "GOPAY", amount: gross });
+      const txDate = parseDateStr(getColCI(r, ["waktu transaksi"]), info.invDate);
+      const kategori = SUBSIDI_PREFIXES.includes(prefix) ? "SUBSIDI" : "NON_SUBSIDI";
+      out.push({
+        source_type: "PARTNER", sof: "GOPAY", kategori, prefix, tx_date: txDate,
+        invoice_no: inv, gross_amount: gross, status: "settlement", raw_file: filename
+      });
+    }
+  } else if (colsLower.includes("order id")) {
+    for (const r of rows) {
+      const inv = String(getColCI(r, ["order id"]) || "").trim();
+      const gross = cleanNumber(getColCI(r, ["amount"]));
+      const chRaw = String(getColCI(r, ["channel"]) || "").trim();
+      const ch = chRaw.toUpperCase();
+      if (ch && !ch.includes("GOPAY") && !ch.includes("GO-PAY")) { logSkip(filename, `Channel bukan GoPay (${chRaw})`, { invoice: inv, sof: "GOPAY", amount: gross }); continue; }
+      const statRaw = String(getColCI(r, ["transaction status"]) || "").trim();
+      const stat = statRaw.toLowerCase();
+      if (stat && stat !== "settlement") { logSkip(filename, `Transaction status bukan settlement (${statRaw})`, { invoice: inv, sof: "GOPAY", amount: gross }); continue; }
+      const ttypeRaw = String(getColCI(r, ["transaction type"]) || "").trim();
+      const ttype = ttypeRaw.toLowerCase();
+      if (ttype && ttype !== "payment") { logSkip(filename, `Transaction type bukan payment (${ttypeRaw})`, { invoice: inv, sof: "GOPAY", amount: gross }); continue; }
+      if (!inv.toLowerCase().startsWith("tije")) { logSkip(filename, "Order ID bukan format Tije* (bukan transaksi TJ)", { invoice: inv, sof: "GOPAY", amount: gross }); continue; }
+      const info = extractInvInfo(inv);
+      const prefix = pickPrefix(info, "", "RTS", { file: filename, invoice: inv, sof: "GOPAY", amount: gross });
+      const txDate = parseDateStr(getColCI(r, ["date & time", "transaction time"]), info.invDate);
+      const kategori = SUBSIDI_PREFIXES.includes(prefix) ? "SUBSIDI" : "NON_SUBSIDI";
+      out.push({
+        source_type: "PARTNER", sof: "GOPAY", kategori, prefix, tx_date: txDate,
+        invoice_no: inv, gross_amount: gross, status: "settlement", raw_file: filename
+      });
+    }
+  }
+  return out;
+}
+
+function parseBluRows(rows, filename) {
+  const out = [];
+  const is002 = filename.includes("_002_");
+  for (const r of rows) {
+    const inv = String(getColCI(r, ["partner reference no"]) || Object.values(r)[1] || "").trim();
+    if (!inv || inv.toLowerCase().startsWith("total")) { logSkip(filename, "Baris kosong / baris total", { invoice: inv, sof: "BLU", amount: 0 }); continue; }
+    const gross = cleanNumber(getColCI(r, ["transaction amount"]) ?? Object.values(r)[2]);
+    const info = extractInvInfo(inv);
+    const prefix = pickPrefix(info, "", is002 ? "RTS" : "REG", { file: filename, invoice: inv, sof: "BLU", amount: gross });
+    const txDate = parseDateStr(getColCI(r, ["transaction date"]), info.invDate);
+    const kategori = is002 ? "NON_SUBSIDI" : (SUBSIDI_PREFIXES.includes(prefix) ? "SUBSIDI" : "NON_SUBSIDI");
+    out.push({
+      source_type: "PARTNER", sof: "BLU", kategori, prefix, tx_date: txDate,
+      invoice_no: inv, gross_amount: gross, status: "settlement", raw_file: filename
+    });
+  }
+  return out;
+}
+
+function parseKredivoRows(rows, filename) {
+  const out = [];
+  for (const r of rows) {
+    const inv = String(getColCI(r, ["order id"]) || "").trim();
+    if (!inv || inv.toLowerCase() === "nan") { logSkip(filename, "Order ID kosong / NaN", { invoice: inv, sof: "KREDIVO", amount: 0 }); continue; }
+    const gross = cleanNumber(getColCI(r, ["amount"]));
+    const rawStat = String(getColCI(r, ["status"]) || "Settled").toLowerCase().trim();
+    const normStat = rawStat === "settled" ? "settlement" : rawStat;
+    const info = extractInvInfo(inv);
+    const prefix = pickPrefix(info, "", "REG", { file: filename, invoice: inv, sof: "KREDIVO", amount: gross });
+    const txDate = parseDateStr(getColCI(r, ["transaction date", "settlement date"]), info.invDate);
+    const merch = String(getColCI(r, ["external merchant id"]) || "").toUpperCase();
+    const store = String(getColCI(r, ["store name"]) || "").toUpperCase();
+    const isNonSub = merch.includes("NONSUB") || store.includes("NON SUBSIDI");
+    const isSub = merch.includes("SUB") && !isNonSub;
+    const defKat = SUBSIDI_PREFIXES.includes(prefix) ? "SUBSIDI" : "NON_SUBSIDI";
+    const kategori = isNonSub ? "NON_SUBSIDI" : (isSub ? "SUBSIDI" : defKat);
+    out.push({
+      source_type: "PARTNER", sof: "KREDIVO", kategori, prefix, tx_date: txDate,
+      invoice_no: inv, gross_amount: gross, status: normStat, raw_file: filename
+    });
+  }
+  return out;
+}
+
+function parseCustomSofRows(rows, filename, customDef) {
+  const out = [];
+  let statCol = customDef.colStat || "";
+  let statVal = "";
+  if (statCol.includes("=")) {
+    const parts = statCol.split("=");
+    statCol = parts[0].trim();
+    statVal = parts[1].trim().toLowerCase();
+  }
+  for (const r of rows) {
+    const inv = String(getColCI(r, [customDef.colInv]) || "").trim();
+    const gross = cleanNumber(getColCI(r, [customDef.colAmt]));
+    if (!inv) { logSkip(filename, `Nomor invoice kosong (kolom "${customDef.colInv}")`, { invoice: inv, sof: customDef.name, amount: gross }); continue; }
+    let status = "settlement";
+    if (statCol) {
+      const actualStat = String(getColCI(r, [statCol]) || "").toLowerCase().trim();
+      if (statVal && actualStat && actualStat !== statVal) status = actualStat;
+    }
+    const info = extractInvInfo(inv);
+    const prefix = pickPrefix(info, "", "REG", { file: filename, invoice: inv, sof: customDef.name, amount: gross });
+    const txDate = parseDateStr(getColCI(r, [customDef.colDate]), info.invDate);
+    const kategori = SUBSIDI_PREFIXES.includes(prefix) ? "SUBSIDI" : "NON_SUBSIDI";
+    out.push({
+      source_type: "PARTNER", sof: customDef.name, kategori, prefix, tx_date: txDate,
+      invoice_no: inv, gross_amount: gross, status, raw_file: filename
+    });
+  }
+  return out;
+}
+
+function tryParseRekKoranRows(rows, filename) {
+  const out = [];
+  if (!rows.length) return out;
+  for (const r of rows) {
+    const keys = Object.keys(r);
+    const dtKey = keys.find(k => /tanggal|date|posting|tgl/i.test(k));
+    const crKey = keys.find(k => /kredit|credit|masuk|nominal|amount/i.test(k));
+    const descKey = keys.find(k => /uraian|keterangan|remark|berita|deskripsi|description/i.test(k));
+    if (!dtKey || !crKey) continue;
+    const txDate = parseDateStr(r[dtKey], "");
+    const amt = cleanNumber(r[crKey]);
+    if (!txDate || amt <= 0) continue;
+    const desc = String(descKey ? r[descKey] : "").trim();
+    const u = desc.toUpperCase();
+    const kat = /NON SUB|NON-SUB|NONSUB|ROYAL|WISATA|ORF|RTS|ODJ/.test(u) ? "NON_SUBSIDI" : "SUBSIDI";
+    let sof = "ALL";
+    if (/GOPAY|GO-PAY|DOMPET ANAK/.test(u)) sof = "GOPAY";
+    else if (/BLU|BCA DIGITAL/.test(u)) sof = "BLU";
+    else if (/KREDIVO|FINACCEL/.test(u)) sof = "KREDIVO";
+    out.push({ tx_date: txDate, sof, kategori: kat, nominal: amt, uraian: desc, source_file: filename });
+  }
+  return out;
+}
+
+// ============================================================================
+// 5. PEMBACA FOLDER LOKAL (INPUT WEBKITDIRECTORY)
+// ============================================================================
+document.getElementById("folderInput").addEventListener("change", async (e) => {
+  const files = Array.from(e.target.files || []);
+  if (!files.length) return;
+
+  const t0 = performance.now();
+  resetImportReport();
+  const txMap = new Map();
+  const rkList = [];
+  const logs = [];
+
+  const allowedSofSet = new Set(["GOPAY", "BLU", "KREDIVO", ...appConfig.customSofs.map(c => c.name)]);
+
+  for (const file of files) {
+    if (file.name.startsWith("~$")) continue;
+    const low = file.name.toLowerCase();
+    if (!low.endsWith(".csv") && !low.endsWith(".txt") && !low.endsWith(".xlsx") && !low.endsWith(".xls")) continue;
+
+    try {
+      const matchedCustom = appConfig.customSofs.find(c => {
+        const extMatch = (c.ext === "xlsx" ? (low.endsWith(".xlsx") || low.endsWith(".xls")) : low.endsWith("." + c.ext));
+        const patMatch = !c.filePattern || low.includes(c.filePattern.toLowerCase());
+        return extMatch && patMatch;
+      });
+
+      if (low.endsWith(".txt")) {
+        const text = await file.text();
+        const rows = parseDelimitedText(text, "|");
+        const parsed = matchedCustom ? parseCustomSofRows(rows, file.name, matchedCustom) : parseBluRows(rows, file.name);
+        if (parsed.length) {
+          parsed.forEach(p => addTxToMap(txMap, p));
+          logs.push({ file: file.name, jenis: matchedCustom ? `Partner ${matchedCustom.name}` : "Partner BLU (.txt)", baris: parsed.length });
+        } else {
+          logs.push({ file: file.name, jenis: "⚠️ 0 baris valid (cek format/pemisah kolom)", baris: 0 });
+        }
+      } else if (low.endsWith(".csv")) {
+        const text = await file.text();
+        const rows = parseDelimitedText(text);
+        if (!rows.length) { logs.push({ file: file.name, jenis: "⚠️ File kosong / tidak terbaca", baris: 0 }); continue; }
+        const headersLower = Object.keys(rows[0]).map(h => h.toLowerCase().trim());
+
+        let parsed = [];
+        let jenis = "";
+        if (headersLower.includes("nomor_invoice") && headersLower.includes("metode_pembayaran")) {
+          parsed = filterAllowedSof(parseMetabaseRows(rows, file.name), allowedSofSet, file.name);
+          jenis = "Aplikasi TJ (.csv)";
+        } else if (matchedCustom) {
+          parsed = parseCustomSofRows(rows, file.name, matchedCustom);
+          jenis = `Partner ${matchedCustom.name} (.csv)`;
+        } else if (headersLower.includes("nomor pesanan") || headersLower.includes("order id")) {
+          parsed = parseGopayRows(rows, file.name);
+          jenis = "Partner GoPay (.csv)";
+        }
+
+        if (parsed.length) {
+          parsed.forEach(p => addTxToMap(txMap, p));
+          logs.push({ file: file.name, jenis, baris: parsed.length });
+        } else {
+          logs.push({ file: file.name, jenis: jenis ? `⚠️ ${jenis}: 0 baris valid` : "⚠️ Format kolom tidak dikenali", baris: 0 });
+        }
+      } else if (low.endsWith(".xlsx") || low.endsWith(".xls")) {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: "array" });
+        let parsedAny = false;
+
+        for (const sheetName of wb.SheetNames) {
+          const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName], { defval: "" });
+          if (!rows.length) continue;
+          const headersLower = Object.keys(rows[0]).map(h => h.toLowerCase().trim());
+
+          if (matchedCustom && headersLower.some(h => h === matchedCustom.colInv.toLowerCase().trim())) {
+            const pCustom = parseCustomSofRows(rows, file.name, matchedCustom);
+            if (pCustom.length) {
+              pCustom.forEach(p => addTxToMap(txMap, p));
+              logs.push({ file: file.name, jenis: `Partner ${matchedCustom.name} (.xlsx)`, baris: pCustom.length });
+              parsedAny = true;
+            }
+          } else if (headersLower.includes("order id") && headersLower.includes("amount")) {
+            const pKr = parseKredivoRows(rows, file.name);
+            if (pKr.length) {
+              pKr.forEach(p => addTxToMap(txMap, p));
+              logs.push({ file: file.name, jenis: "Partner Kredivo (.xlsx)", baris: pKr.length });
+              parsedAny = true;
+            }
+          } else if (!parsedAny) {
+            const pRk = tryParseRekKoranRows(rows, file.name);
+            if (pRk.length) {
+              rkList.push(...pRk);
+              logs.push({ file: file.name, jenis: "Rekening Koran (Opsional)", baris: pRk.length });
+              parsedAny = true;
+            }
+          }
+        }
+        if (!parsedAny) logs.push({ file: file.name, jenis: "⚠️ Tidak ada sheet yang dikenali / 0 baris valid", baris: 0 });
+      }
+    } catch (err) {
+      logs.push({ file: file.name, jenis: `Gagal (${err.message})`, baris: 0 });
+    }
+  }
+
+  rawTxAll = Array.from(txMap.values());
+  rawRkAll = rkList;
+  const elapsed = ((performance.now() - t0) / 1000).toFixed(2);
+
+  document.getElementById("scanSummary").innerHTML = `✅ <b>${logs.length} file</b> terbaca (${rawTxAll.length.toLocaleString("id-ID")} baris) dalam <b>${elapsed} dtk</b>`;
+  const logDetails = document.getElementById("fileLogDetails");
+  logDetails.style.display = "block";
+  document.getElementById("fileLogList").innerHTML = logs.map(l => `<div>• <b>${escHtml(l.file)}</b> — ${escHtml(l.jenis)} (${l.baris})</div>`).join("");
+  renderImportIssues();
+
+  if (rawTxAll.length > 0) {
+    const validDates = Array.from(new Set(rawTxAll.map(r => r.tx_date).filter(d => d && d.length === 10))).sort();
+    if (validDates.length) {
+      document.getElementById("startDate").value = validDates[0];
+      document.getElementById("endDate").value = validDates[validDates.length - 1];
+    }
+    document.getElementById("dateFilterSection").style.display = "flex";
+    document.getElementById("saveDbBtn").disabled = false;
+    document.getElementById("btnDownloadExcel").disabled = false;
+    document.getElementById("barSignDate").value = new Date().toISOString().slice(0, 10);
+    currentSofFilter = "SEMUA SOF";
+    recomputeAndRender();
+  } else {
+    alert("Tidak ditemukan file transaksi yang valid di dalam folder tersebut.");
+  }
+});
+
+// ============================================================================
+// 6. ENGINE REKONSILIASI + INTEGRASI PENYESUAIAN MANUAL & MDR DIBAYAR TJ
+// ============================================================================
+function fmtRp(n) {
+  return "Rp " + Math.round(n || 0).toLocaleString("id-ID");
+}
+function fmtRpBar(n) {
+  return "Rp" + Math.round(n || 0).toLocaleString("id-ID") + ",-";
+}
+function fmtNum(n) {
+  return Math.round(n || 0).toLocaleString("id-ID");
+}
+
+function getDatesBetween(startStr, endStr) {
+  const out = [];
+  let cur = new Date(startStr + "T00:00:00");
+  const end = new Date(endStr + "T00:00:00");
+  while (cur <= end) {
+    const y = cur.getFullYear();
+    const m = String(cur.getMonth() + 1).padStart(2, "0");
+    const d = String(cur.getDate()).padStart(2, "0");
+    out.push(`${y}-${m}-${d}`);
+    cur.setDate(cur.getDate() + 1);
+  }
+  return out;
+}
+
+function getAdjustedStreamData(sDate, eDate, sofFilter) {
+  const txFiltered = rawTxAll.filter(r => {
+    const dOk = (!sDate || r.tx_date >= sDate) && (!eDate || r.tx_date <= eDate);
+    const sOk = sofFilter === "SEMUA SOF" || r.sof === sofFilter;
+    return dOk && sOk;
+  });
+
+  const appRows = [...txFiltered.filter(r => r.source_type === "APP")];
+  const ptAll = txFiltered.filter(r => r.source_type === "PARTNER");
+  let ptSettled = [...ptAll.filter(r => r.status === "settlement")];
+  const ptDenied = ptAll.filter(r => r.status !== "settlement");
+
+  // Build baseline map per invoice
+  const invMap = new Map();
+  for (const r of appRows) {
+    const k = `${r.sof}|${r.invoice_no}`;
+    const cur = invMap.get(k) || { key: k, sof: r.sof, invoice_no: r.invoice_no, tx_date: r.tx_date, kategori: r.kategori, prefix: r.prefix, app_amt: 0, pt_amt: 0 };
+    cur.app_amt += r.gross_amount;
+    invMap.set(k, cur);
+  }
+  for (const r of ptSettled) {
+    const k = `${r.sof}|${r.invoice_no}`;
+    const cur = invMap.get(k) || { key: k, sof: r.sof, invoice_no: r.invoice_no, tx_date: r.tx_date, kategori: r.kategori, prefix: r.prefix, app_amt: 0, pt_amt: 0 };
+    if (!cur.tx_date) cur.tx_date = r.tx_date;
+    cur.pt_amt += r.gross_amount;
+    invMap.set(k, cur);
+  }
+
+  // Apply manual adjustments on top of baseline streams
+  const effectiveAppRows = [];
+  const effectivePtSettled = [];
+  const voidedInvoices = new Set();
+
+  for (const r of appRows) {
+    const k = `${r.sof}|${r.invoice_no}`;
+    const adj = manualAdjustments[k];
+    if (adj && adj.adjStatus === "FAILED_REFUND_VOID") {
+      voidedInvoices.add(k);
+      continue;
+    }
+    effectiveAppRows.push(r);
+  }
+
+  for (const r of ptSettled) {
+    const k = `${r.sof}|${r.invoice_no}`;
+    const adj = manualAdjustments[k];
+    if (adj && adj.adjStatus === "FAILED_REFUND_VOID") {
+      voidedInvoices.add(k);
+      continue;
+    }
+    effectivePtSettled.push(r);
+  }
+
+  // Add synthetic correction entries from manual adjustments
+  for (const item of invMap.values()) {
+    const adj = manualAdjustments[item.key];
+    if (!adj) continue;
+    const amt = Number(adj.adjustedAmount) || 0;
+
+    if (adj.adjStatus === "SETTLED_TO_TJ") {
+      // Partner settled & paid to TJ -> top-up Partner side
+      if (item.pt_amt === 0 && amt > 0) {
+        effectivePtSettled.push({
+          source_type: "PARTNER", sof: item.sof, kategori: item.kategori, prefix: item.prefix,
+          tx_date: item.tx_date, invoice_no: item.invoice_no, gross_amount: amt, status: "settlement", is_manual_adj: true
+        });
+      }
+    } else if (adj.adjStatus === "TJ_DATA_MISSING") {
+      // TJ data missing/failed while partner settled & paid to TJ -> top-up APP side
+      if (item.app_amt === 0 && amt > 0) {
+        effectiveAppRows.push({
+          source_type: "APP", sof: item.sof, kategori: item.kategori, prefix: item.prefix,
+          tx_date: item.tx_date, invoice_no: item.invoice_no, gross_amount: amt, status: "paid", is_manual_adj: true
+        });
+      }
+    }
+  }
+
+  // Build diffList with audit status
+  const diffList = [];
+  for (const item of invMap.values()) {
+    const rawDiff = item.app_amt - item.pt_amt;
+    const adj = manualAdjustments[item.key];
+    if (Math.abs(rawDiff) > 0.01 || adj) {
+      let ket = "Selisih Nominal";
+      if (item.pt_amt === 0) ket = "Ada di TJ (Paid), Tidak Ada di Partner";
+      else if (item.app_amt === 0) ket = "Ada di Partner (Cut-Off/Extra), Tidak di TJ";
+
+      let netDiff = rawDiff;
+      if (adj) {
+        if (adj.adjStatus === "SETTLED_TO_TJ" || adj.adjStatus === "TJ_DATA_MISSING" || adj.adjStatus === "FAILED_REFUND_VOID") {
+          netDiff = 0;
+        }
+      }
+
+      diffList.push({
+        key: item.key,
+        tx_date: item.tx_date,
+        sof: item.sof,
+        kategori: item.kategori,
+        prefix: item.prefix,
+        invoice_no: item.invoice_no,
+        app_amt: item.app_amt,
+        partner_amt: item.pt_amt,
+        raw_diff_amt: rawDiff,
+        diff_amt: netDiff,
+        keterangan: ket,
+        adj_status: adj ? adj.adjStatus : "",
+        adj_status_label: adj ? ADJ_STATUS_META[adj.adjStatus].shortLabel : "⏳ Belum Ditindaklanjuti",
+        adj_pic: adj ? `${adj.picName} (${adj.picRole || "-"})` : "-",
+        adj_notes: adj ? adj.notes : "",
+        adj_updated_at: adj ? adj.updatedAt : "",
+        adj_attachment_name: adj ? (adj.attachmentName || "") : "",
+        adj_attachment_data: adj ? (adj.attachmentData || "") : ""
+      });
+    }
+  }
+
+  for (const r of ptDenied) {
+    const k = `${r.sof}|${r.invoice_no}`;
+    diffList.push({
+      key: k,
+      tx_date: r.tx_date, sof: r.sof, kategori: r.kategori, prefix: r.prefix,
+      invoice_no: r.invoice_no, app_amt: 0, partner_amt: r.gross_amount,
+      raw_diff_amt: 0, diff_amt: 0,
+      keterangan: `Info: Status ${r.status.toUpperCase()} di Partner (Diabaikan)`,
+      adj_status: "INFO_IGNORED",
+      adj_status_label: "ℹ️ Info Non-Settlement",
+      adj_pic: "-", adj_notes: "", adj_updated_at: "", adj_attachment_name: "", adj_attachment_data: ""
+    });
+  }
+
+  diffList.sort((a, b) => (a.tx_date + a.sof + a.invoice_no).localeCompare(b.tx_date + b.sof + b.invoice_no));
+  return { txFiltered, appRows: effectiveAppRows, ptSettled: effectivePtSettled, rawAppRows: appRows, rawPtSettled: ptSettled, diffList };
+}
+
+function recomputeAndRender() {
+  if (!rawTxAll.length) return;
+  const sDate = document.getElementById("startDate").value;
+  const eDate = document.getElementById("endDate").value;
+  const periodLabel = sDate === eDate ? sDate : `${sDate} s.d. ${eDate}`;
+
+  const detectedSofs = Array.from(new Set(rawTxAll.map(r => r.sof))).sort();
+  const pillOpts = ["SEMUA SOF", ...detectedSofs];
+  if (!pillOpts.includes(currentSofFilter)) currentSofFilter = "SEMUA SOF";
+
+  document.getElementById("sofToolbar").style.display = "flex";
+  document.getElementById("activePeriodLabel").textContent = `📅 ${periodLabel}`;
+  document.getElementById("sofPillsContainer").innerHTML = pillOpts.map(s =>
+    `<button class="sof-pill ${s === currentSofFilter ? 'active' : ''}" onclick="setSofFilter('${s}')">${s}</button>`
+  ).join("");
+
+  // Populate BAR SOF dropdown
+  const barSel = document.getElementById("barSofSelect");
+  const prevBarSof = barSel.value;
+  barSel.innerHTML = detectedSofs.map(s => `<option value="${s}">${s} — ${getBarProfile(s).companyName}</option>`).join("");
+  if (detectedSofs.includes(prevBarSof)) barSel.value = prevBarSof;
+  else if (currentSofFilter !== "SEMUA SOF" && detectedSofs.includes(currentSofFilter)) barSel.value = currentSofFilter;
+
+  if (!document.getElementById("barPeriodText").value) {
+    document.getElementById("barPeriodText").value = `PERIODE TANGGAL ${sDate} S.D. ${eDate}`;
+  }
+
+  const { txFiltered, appRows, ptSettled, diffList } = getAdjustedStreamData(sDate, eDate, currentSofFilter);
+
+  const hasRk = rawRkAll.length > 0;
+  const rkFiltered = hasRk ? rawRkAll.filter(r => {
+    const dOk = (!sDate || r.tx_date >= sDate) && (!eDate || r.tx_date <= eDate);
+    const sOk = currentSofFilter === "SEMUA SOF" || r.sof === currentSofFilter || r.sof === "ALL";
+    return dOk && sOk;
+  }) : [];
+
+  const dateList = (sDate && eDate) ? getDatesBetween(sDate, eDate) : Array.from(new Set(txFiltered.map(r => r.tx_date))).sort();
+
+  function buildMatrix(kat, prefixes) {
+    return dateList.map((dt) => {
+      const row = { Tanggal: dt };
+      let tjTrx = 0, tjNom = 0, mdrTj = 0;
+      for (const p of prefixes) {
+        const sub = appRows.filter(r => r.kategori === kat && r.tx_date === dt && r.prefix === p);
+        const q = sub.length;
+        const a = sub.reduce((acc, x) => acc + x.gross_amount, 0);
+        const m = sub.reduce((acc, x) => acc + calcMdr(x.gross_amount, x.sof), 0);
+        row[`${p}_Trx`] = q;
+        row[`${p}_Nominal`] = a;
+        tjTrx += q; tjNom += a; mdrTj += m;
+      }
+      row.TJ_Total_Trx = tjTrx;
+      row.TJ_Total_Nominal = tjNom;
+      row.MDR_TJ = mdrTj;
+
+      const subPt = ptSettled.filter(r => r.kategori === kat && r.tx_date === dt);
+      const ptTrx = subPt.length;
+      const ptNom = subPt.reduce((acc, x) => acc + x.gross_amount, 0);
+      const mdrPt = subPt.reduce((acc, x) => acc + calcMdr(x.gross_amount, x.sof), 0);
+
+      row.Partner_Trx = ptTrx;
+      row.Partner_Nominal = ptNom;
+      row.MDR_Partner = mdrPt;
+
+      row.Selisih_Trx = tjTrx - ptTrx;
+      row.Selisih_Nominal = tjNom - ptNom;
+      row.Selisih_MDR = mdrTj - mdrPt;
+
+      if (hasRk) {
+        const rkAmt = rkFiltered.filter(r => r.kategori === kat && r.tx_date === dt).reduce((acc, x) => acc + x.nominal, 0);
+        row.Rek_Koran_Masuk = rkAmt;
+      }
+      return row;
+    }).map((row, idx, arr) => {
+      if (hasRk) {
+        const prevPt = idx > 0 ? arr[idx - 1].Partner_Nominal : 0;
+        row.Selisih_Pelimpahan_H1 = row.Rek_Koran_Masuk - prevPt;
+      }
+      return row;
+    });
+  }
+
+  const dailySub = buildMatrix("SUBSIDI", SUBSIDI_PREFIXES);
+  const dailyNonSub = buildMatrix("NON_SUBSIDI", NON_SUBSIDI_PREFIXES);
+
+  const sofScope = Array.from(new Set(txFiltered.map(r => r.sof))).sort();
+  const sofSummary = [];
+  const journalRows = [];
+
+  for (const s of sofScope) {
+    const aS = appRows.filter(r => r.sof === s);
+    const pS = ptSettled.filter(r => r.sof === s);
+    const rate = getMdrRate(s);
+
+    const tjTrx = aS.length;
+    const tjSub = aS.filter(r => r.kategori === "SUBSIDI").reduce((acc, x) => acc + x.gross_amount, 0);
+    const tjNonSub = aS.filter(r => r.kategori === "NON_SUBSIDI").reduce((acc, x) => acc + x.gross_amount, 0);
+    const tjTot = tjSub + tjNonSub;
+    const mdrTjTot = aS.reduce((acc, x) => acc + calcMdr(x.gross_amount, s), 0);
+
+    const ptTrx = pS.length;
+    const ptSub = pS.filter(r => r.kategori === "SUBSIDI").reduce((acc, x) => acc + x.gross_amount, 0);
+    const ptNonSub = pS.filter(r => r.kategori === "NON_SUBSIDI").reduce((acc, x) => acc + x.gross_amount, 0);
+    const ptTot = ptSub + ptNonSub;
+    const mdrPtSub = pS.filter(r => r.kategori === "SUBSIDI").reduce((acc, x) => acc + calcMdr(x.gross_amount, s), 0);
+    const mdrPtNonSub = pS.filter(r => r.kategori === "NON_SUBSIDI").reduce((acc, x) => acc + calcMdr(x.gross_amount, s), 0);
+    const mdrPtTot = mdrPtSub + mdrPtNonSub;
+
+    const selisihNom = tjTot - ptTot;
+    const selisihMdr = mdrTjTot - mdrPtTot;
+    const openDiffCount = diffList.filter(d => d.sof === s && Math.abs(d.diff_amt) > 0.01).length;
+
+    sofSummary.push({
+      SOF: s,
+      Tarif_MDR_Persen: rate.toFixed(2) + "%",
+      TJ_Trx: tjTrx,
+      TJ_Subsidi: tjSub,
+      TJ_Non_Subsidi: tjNonSub,
+      TJ_Total_Nominal: tjTot,
+      MDR_TJ: mdrTjTot,
+      Partner_Trx: ptTrx,
+      Partner_Total_Nominal: ptTot,
+      MDR_Dibayar_TJ: mdrPtTot,
+      Selisih_Nominal: selisihNom,
+      Selisih_MDR: selisihMdr,
+      Status: openDiffCount === 0 && Math.abs(selisihNom) < 0.01 ? "✅ KLOP (FINAL)" : `⚠️ ${openDiffCount} OPEN`
+    });
+
+    journalRows.push(
+      { SOF: s, Pos_Akun: `Piutang Settlement ${s} (Settled & Dibayar ke TJ)`, Kode_Akun: "1103-01", Debit: ptTot, Kredit: 0, Catatan: "Dana pelimpahan masuk penuh (gross) setelah penyesuaian" },
+      { SOF: s, Pos_Akun: `Pendapatan Tiket Subsidi (REG+SHT+ASS) - ${s}`, Kode_Akun: "4101-01", Debit: 0, Kredit: tjSub, Catatan: "Termasuk koreksi data TJ / pembatalan refund" },
+      { SOF: s, Pos_Akun: `Pendapatan Tiket Non-Subsidi (RTS+ORF+ODJ) - ${s}`, Kode_Akun: "4102-01", Debit: 0, Kredit: tjNonSub, Catatan: "Termasuk koreksi data TJ / pembatalan refund" }
+    );
+    if (mdrPtTot > 0) {
+      journalRows.push(
+        { SOF: s, Pos_Akun: `Beban Biaya MDR ${s} (${rate.toFixed(2)}% incl. PPN)`, Kode_Akun: "6105-02", Debit: mdrPtTot, Kredit: 0, Catatan: "Kewajiban MDR atas transaksi settled ke TJ" },
+        { SOF: s, Pos_Akun: `Utang Biaya MDR Dibayarkan TJ ke ${s}`, Kode_Akun: "2104-02", Debit: 0, Kredit: mdrPtTot, Catatan: "Dibayarkan oleh TJ setelah invoice tagihan diterima" }
+      );
+    }
+    if (Math.abs(selisihNom) > 0.01) {
+      journalRows.push({
+        SOF: s, Pos_Akun: `Selisih Rekonsiliasi / Klaim Belum Selesai ${s}`, Kode_Akun: "1109-99",
+        Debit: Math.max(selisihNom, 0), Kredit: Math.max(-selisihNom, 0), Catatan: "Transaksi open/pending settlement partner"
+      });
+    }
+  }
+
+  const prefMap = new Map();
+  for (const r of appRows) {
+    const k = `${r.kategori}|${r.prefix}`;
+    const cur = prefMap.get(k) || { kategori: r.kategori, prefix: r.prefix, tiket: 0, nominal: 0, mdr: 0 };
+    cur.tiket += 1;
+    cur.nominal += r.gross_amount;
+    cur.mdr += calcMdr(r.gross_amount, r.sof);
+    prefMap.set(k, cur);
+  }
+  const prefixSummary = Array.from(prefMap.values()).sort((a, b) => b.nominal - a.nominal);
+
+  computedState = {
+    periodLabel, sDate, eDate, sofFilter: currentSofFilter,
+    dailySub, dailyNonSub, diffList, sofSummary, journalRows, prefixSummary, hasRk
+  };
+
+  renderAllViews();
+  renderBarPreview();
+}
+
+function setSofFilter(sof) {
+  currentSofFilter = sof;
+  recomputeAndRender();
+}
+
+// ============================================================================
+// 7. MODAL TINDAK LANJUT MANUAL, LAMPIRAN BUKTI & JEJAK AUDIT
+// ============================================================================
+let activeModalDiffItem = null;
+let pendingAttachmentData = "";
+let pendingAttachmentName = "";
+
+function openAdjModal(invKey) {
+  if (!computedState) return;
+  const item = computedState.diffList.find(d => d.key === invKey);
+  if (!item) return;
+  activeModalDiffItem = item;
+
+  document.getElementById("adjModalSub").textContent = `Invoice: ${item.invoice_no} • SOF: ${item.sof} • Tanggal: ${item.tx_date} • Prefix: ${item.prefix} (${item.kategori})`;
+  document.getElementById("adjSummaryBox").innerHTML = `
+    <b>Data Awal Sistem:</b> Aplikasi TJ = <b>${fmtRp(item.app_amt)}</b> | Partner = <b>${fmtRp(item.partner_amt)}</b> | Selisih Awal = <b>${fmtRp(item.raw_diff_amt)}</b><br>
+    <b>Keterangan Awal:</b> ${item.keterangan}
+  `;
+
+  const existing = manualAdjustments[item.key];
+  const defaultAmt = Math.max(item.app_amt, item.partner_amt);
+
+  if (existing) {
+    document.getElementById("adjStatusSelect").value = existing.adjStatus;
+    document.getElementById("adjAmountInput").value = existing.adjustedAmount;
+    document.getElementById("adjPicName").value = existing.picName || "";
+    document.getElementById("adjPicRole").value = existing.picRole || "";
+    document.getElementById("adjNotesInput").value = existing.notes || "";
+    pendingAttachmentData = existing.attachmentData || "";
+    pendingAttachmentName = existing.attachmentName || "";
+    document.getElementById("adjAttachmentStatus").innerHTML = pendingAttachmentName
+      ? `📎 Terlampir saat ini: <b>${pendingAttachmentName}</b> (unggah file baru untuk mengganti)`
+      : "Belum ada file bukti dilampirkan.";
+    document.getElementById("btnRevertAdj").style.display = "inline-flex";
+  } else {
+    // Auto-suggest status based on mismatch cause
+    if (item.app_amt === 0 && item.partner_amt > 0) {
+      document.getElementById("adjStatusSelect").value = "TJ_DATA_MISSING";
+    } else {
+      document.getElementById("adjStatusSelect").value = "SETTLED_TO_TJ";
+    }
+    document.getElementById("adjAmountInput").value = defaultAmt;
+    document.getElementById("adjPicName").value = localStorage.getItem("tj_last_pic_name") || "";
+    document.getElementById("adjPicRole").value = localStorage.getItem("tj_last_pic_role") || "";
+    document.getElementById("adjNotesInput").value = "";
+    pendingAttachmentData = "";
+    pendingAttachmentName = "";
+    document.getElementById("adjAttachmentStatus").textContent = "Belum ada file bukti dilampirkan.";
+    document.getElementById("btnRevertAdj").style.display = "none";
+  }
+
+  document.getElementById("adjAttachmentInput").value = "";
+  document.getElementById("adjModal").classList.add("open");
+}
+
+function closeAdjModal() {
+  document.getElementById("adjModal").classList.remove("open");
+  activeModalDiffItem = null;
+}
+
+function handleAttachmentUpload(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  if (file.size > 2 * 1024 * 1024) {
+    alert("Ukuran file bukti maksimal 2 MB agar database SQLite tetap ringan. Silakan kompres gambar/PDF terlebih dahulu.");
+    event.target.value = "";
+    return;
+  }
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    pendingAttachmentData = e.target.result;
+    pendingAttachmentName = file.name;
+    document.getElementById("adjAttachmentStatus").innerHTML = `✅ Siap disimpan: <b>${file.name}</b> (${(file.size / 1024).toFixed(1)} KB)`;
+  };
+  reader.readAsDataURL(file);
+}
+
+function saveAdjustmentFromModal() {
+  if (!activeModalDiffItem) return;
+  const adjStatus = document.getElementById("adjStatusSelect").value;
+  const adjustedAmount = Number(document.getElementById("adjAmountInput").value) || 0;
+  const picName = document.getElementById("adjPicName").value.trim();
+  const picRole = document.getElementById("adjPicRole").value.trim();
+  const notes = document.getElementById("adjNotesInput").value.trim();
+
+  if (!picName) return alert("Nama PIC Pembuat Penyesuaian wajib diisi untuk jejak audit!");
+  if (!notes) return alert("Catatan & Kronologi Pertanggungjawaban wajib diisi!");
+
+  localStorage.setItem("tj_last_pic_name", picName);
+  localStorage.setItem("tj_last_pic_role", picRole);
+
+  const meta = ADJ_STATUS_META[adjStatus];
+  const mdrImpact = meta.chargeMdr ? calcMdr(adjustedAmount, activeModalDiffItem.sof) : 0;
+  const nowIso = new Date().toISOString();
+
+  const record = {
+    key: activeModalDiffItem.key,
+    invoice_no: activeModalDiffItem.invoice_no,
+    sof: activeModalDiffItem.sof,
+    tx_date: activeModalDiffItem.tx_date,
+    kategori: activeModalDiffItem.kategori,
+    adjStatus,
+    adjStatusLabel: meta.label,
+    adjustedAmount,
+    mdrImpact,
+    picName,
+    picRole,
+    notes,
+    attachmentName: pendingAttachmentName,
+    attachmentData: pendingAttachmentData,
+    updatedAt: nowIso
+  };
+
+  manualAdjustments[activeModalDiffItem.key] = record;
+  adjustmentHistoryLog.unshift({
+    logId: "LOG_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    ...record
+  });
+
+  persistManualAdjustments();
+  closeAdjModal();
+  recomputeAndRender();
+  renderAuditLogTable();
+}
+
+function revertAdjustment() {
+  if (!activeModalDiffItem) return;
+  const picName = document.getElementById("adjPicName").value.trim() || localStorage.getItem("tj_last_pic_name") || "Petugas";
+  if (!confirm(`Batalkan penyesuaian manual untuk invoice ${activeModalDiffItem.invoice_no}? Pembatalan juga akan dicatat di log audit.`)) return;
+
+  delete manualAdjustments[activeModalDiffItem.key];
+  adjustmentHistoryLog.unshift({
+    logId: "LOG_" + Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    key: activeModalDiffItem.key,
+    invoice_no: activeModalDiffItem.invoice_no,
+    sof: activeModalDiffItem.sof,
+    tx_date: activeModalDiffItem.tx_date,
+    kategori: activeModalDiffItem.kategori,
+    adjStatus: "REVERTED",
+    adjStatusLabel: "↩️ Pembatalan Penyesuaian (Dikembalikan ke Data Awal)",
+    adjustedAmount: 0,
+    mdrImpact: 0,
+    picName,
+    picRole: document.getElementById("adjPicRole").value.trim(),
+    notes: "Penyesuaian manual dibatalkan oleh petugas.",
+    attachmentName: "",
+    attachmentData: "",
+    updatedAt: new Date().toISOString()
+  });
+
+  persistManualAdjustments();
+  closeAdjModal();
+  recomputeAndRender();
+  renderAuditLogTable();
+}
+
+function previewAttachment(invKey) {
+  const adj = manualAdjustments[invKey];
+  if (!adj || !adj.attachmentData) return;
+  document.getElementById("previewModalTitle").textContent = `📎 Bukti Lampiran: ${adj.invoice_no} (${adj.attachmentName})`;
+  const dl = document.getElementById("previewDownloadLink");
+  dl.href = adj.attachmentData;
+  dl.download = adj.attachmentName || "bukti_rekon";
+
+  const body = document.getElementById("previewModalBody");
+  if (adj.attachmentData.startsWith("data:application/pdf")) {
+    body.innerHTML = `<iframe src="${adj.attachmentData}" style="width:100%; height:520px; border:none;"></iframe>`;
+  } else {
+    body.innerHTML = `<img src="${adj.attachmentData}" style="max-width:100%; max-height:520px; border-radius:8px; border:1px solid var(--border);">`;
+  }
+  document.getElementById("previewModal").classList.add("open");
+}
+
+function renderAuditLogTable() {
+  document.getElementById("auditLogCount").textContent = adjustmentHistoryLog.length;
+  const wrap = document.getElementById("auditLogTableWrap");
+  if (!adjustmentHistoryLog.length) {
+    wrap.innerHTML = `<div style="padding:14px; color:var(--muted); font-size:0.82rem;">Belum ada riwayat penyesuaian manual yang dicatat.</div>`;
+    return;
+  }
+  let html = `<table><thead><tr>
+    <th>Waktu Input</th><th>SOF</th><th>Invoice</th><th>Perlakuan Audit</th>
+    <th class="num">Nominal Diakui</th><th class="num">Dampak MDR TJ</th><th>PIC & Jabatan</th><th>Catatan Kronologi</th><th>Bukti</th>
+  </tr></thead><tbody>`;
+  for (const lg of adjustmentHistoryLog) {
+    const dt = new Date(lg.updatedAt).toLocaleString("id-ID");
+    const buktiBtn = lg.attachmentData
+      ? `<button class="btn btn-sm" onclick="previewAttachment('${lg.key}')">📎 ${lg.attachmentName}</button>`
+      : `<span style="color:var(--muted);">-</span>`;
+    html += `<tr>
+      <td>${dt}</td>
+      <td><b>${lg.sof}</b></td>
+      <td>${lg.invoice_no}</td>
+      <td>${lg.adjStatusLabel}</td>
+      <td class="num">${fmtRp(lg.adjustedAmount)}</td>
+      <td class="num">${fmtRp(lg.mdrImpact)}</td>
+      <td><b>${lg.picName}</b><br><span style="font-size:0.73rem; color:var(--muted);">${lg.picRole || ""}</span></td>
+      <td style="white-space:normal; min-width:200px;">${lg.notes}</td>
+      <td>${buktiBtn}</td>
+    </tr>`;
+  }
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+// ============================================================================
+// 8. GENERATOR BERITA ACARA REKONSILIASI (BAR) SESUAI STANDAR TRANSJAKARTA
+// ============================================================================
+function onBarSofChanged() {
+  renderBarPreview();
+}
+
+function getBarDataForSof(sof) {
+  const sDate = document.getElementById("startDate").value;
+  const eDate = document.getElementById("endDate").value;
+  const { appRows, ptSettled, diffList } = getAdjustedStreamData(sDate, eDate, sof);
+
+  const aSub = appRows.filter(r => r.kategori === "SUBSIDI");
+  const aNonSub = appRows.filter(r => r.kategori === "NON_SUBSIDI");
+  const pSub = ptSettled.filter(r => r.kategori === "SUBSIDI");
+  const pNonSub = ptSettled.filter(r => r.kategori === "NON_SUBSIDI");
+
+  const tjSubTrx = aSub.length;
+  const tjSubNom = aSub.reduce((a, x) => a + x.gross_amount, 0);
+  const tjNonSubTrx = aNonSub.length;
+  const tjNonSubNom = aNonSub.reduce((a, x) => a + x.gross_amount, 0);
+
+  const ptSubTrx = pSub.length;
+  const ptSubNom = pSub.reduce((a, x) => a + x.gross_amount, 0);
+  const ptNonSubTrx = pNonSub.length;
+  const ptNonSubNom = pNonSub.reduce((a, x) => a + x.gross_amount, 0);
+
+  // MDR dibayarkan oleh TJ atas transaksi sukses settled ke TJ
+  const mdrSub = pSub.reduce((a, x) => a + calcMdr(x.gross_amount, sof), 0);
+  const mdrNonSub = pNonSub.reduce((a, x) => a + calcMdr(x.gross_amount, sof), 0);
+  const mdrTotal = mdrSub + mdrNonSub;
+
+  const sofDiffs = diffList.filter(d => d.sof === sof && d.adj_status !== "INFO_IGNORED");
+  const openDiffSub = sofDiffs.filter(d => d.kategori === "SUBSIDI" && Math.abs(d.diff_amt) > 0.01);
+  const openDiffNonSub = sofDiffs.filter(d => d.kategori === "NON_SUBSIDI" && Math.abs(d.diff_amt) > 0.01);
+
+  return {
+    sof, sDate, eDate,
+    rate: getMdrRate(sof),
+    profile: getBarProfile(sof),
+    tjSubTrx, tjSubNom,
+    tjNonSubTrx, tjNonSubNom,
+    tjAllTrx: tjSubTrx + tjNonSubTrx,
+    tjAllNom: tjSubNom + tjNonSubNom,
+    ptSubTrx, ptSubNom,
+    ptNonSubTrx, ptNonSubNom,
+    mdrSub, mdrNonSub, mdrTotal,
+    sofDiffs, openDiffSub, openDiffNonSub
+  };
+}
+
+function renderBarPreview() {
+  const container = document.getElementById("barPrintableArea");
+  if (!rawTxAll.length) return;
+
+  const sof = document.getElementById("barSofSelect").value;
+  if (!sof) return;
+  const d = getBarDataForSof(sof);
+  const p = d.profile;
+
+  const noSurat = document.getElementById("barNomorSurat").value.trim() || "BK.01.03/____/PT.TJ/____/2026";
+  const signDate = document.getElementById("barSignDate").value;
+  const periodText = (document.getElementById("barPeriodText").value.trim() || `${d.sDate} S.D. ${d.eDate}`).toUpperCase();
+  const unusedTrx = Number(document.getElementById("barUnusedTrx").value) || 0;
+  const includeApp = document.getElementById("barIncludeAppendix").value === "YES";
+
+  const pembukaTanggal = formatTanggalBarTerbilang(signDate);
+  const rateStr = d.rate.toLocaleString("id-ID", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) + "%";
+
+  const diffSubTrx = Math.abs(d.tjSubTrx - d.ptSubTrx);
+  const diffSubNom = Math.abs(d.tjSubNom - d.ptSubNom);
+  const diffNonSubTrx = Math.abs(d.tjNonSubTrx - d.ptNonSubTrx);
+  const diffNonSubNom = Math.abs(d.tjNonSubNom - d.ptNonSubNom);
+
+  const subDiffParagraph = (diffSubTrx > 0 || diffSubNom > 0)
+    ? `<p>Data settlement ${p.companyName} adalah sebanyak <b>${fmtNum(d.ptSubTrx)}</b> transaksi dengan nilai <b>${fmtRpBar(d.ptSubNom)}</b> (<i>${terbilangAngka(d.ptSubNom)} rupiah</i>). Terdapat selisih transaksi sebanyak <b>${fmtNum(diffSubTrx)}</b> transaksi senilai <b>${fmtRpBar(diffSubNom)}</b> (<i>${terbilangAngka(diffSubNom)} rupiah</i>) yang sedang dalam proses pengecekan/tindak lanjut (detail selisih terlampir).</p>`
+    : `<p>Data settlement ${p.companyName} telah sesuai dengan sistem Transjakarta sebanyak <b>${fmtNum(d.ptSubTrx)}</b> transaksi senilai <b>${fmtRpBar(d.ptSubNom)}</b> (<i>${terbilangAngka(d.ptSubNom)} rupiah</i>).</p>`;
+
+  const nonSubDiffParagraph = (diffNonSubTrx > 0 || diffNonSubNom > 0)
+    ? `<p>Data settlement ${p.companyName} adalah sebanyak <b>${fmtNum(d.ptNonSubTrx)}</b> transaksi senilai <b>${fmtRpBar(d.ptNonSubNom)}</b> (<i>${terbilangAngka(d.ptNonSubNom)} rupiah</i>). Terdapat selisih transaksi sebanyak <b>${fmtNum(diffNonSubTrx)}</b> transaksi senilai <b>${fmtRpBar(diffNonSubNom)}</b> (<i>${terbilangAngka(diffNonSubNom)} rupiah</i>) yang sedang dalam proses pengecekan/tindak lanjut (detail selisih terlampir).</p>`
+    : `<p>Data settlement ${p.companyName} telah sesuai dengan sistem Transjakarta sebanyak <b>${fmtNum(d.ptNonSubTrx)}</b> transaksi senilai <b>${fmtRpBar(d.ptNonSubNom)}</b> (<i>${terbilangAngka(d.ptNonSubNom)} rupiah</i>).</p>`;
+
+  const pksClause = (p.pksPartner && p.pksPartner !== "-")
+    ? `Berdasarkan Perjanjian Kerjasama antara PT Transportasi Jakarta dan ${p.companyName} dengan nomor Transjakarta : <b>${p.pksTj}</b> dan nomor ${p.companyName} : <b>${p.pksPartner}</b> tentang pemesanan dan pembayaran digital tiket layanan Transjakarta berbasis mobile application, adalah sebagai berikut :`
+    : `Berdasarkan Perjanjian Kerjasama antara PT Transportasi Jakarta dan ${p.companyName} dengan Nomor <b>${p.pksTj}</b> tentang Pemesanan dan Pembayaran Digital Tiket Layanan Transjakarta Berbasis Mobile Application, diperoleh hasil rekonsiliasi sebagai berikut :`;
+
+  let appendixHtml = "";
+  if (includeApp) {
+    const appRowsHtml = d.sofDiffs.length
+      ? d.sofDiffs.map((df, i) => `
+          <tr>
+            <td>${i + 1}</td>
+            <td>${df.tx_date}</td>
+            <td>${df.kategori} (${df.prefix})</td>
+            <td>${df.invoice_no}</td>
+            <td style="text-align:right;">${fmtRp(df.app_amt)}</td>
+            <td style="text-align:right;">${fmtRp(df.partner_amt)}</td>
+            <td style="text-align:right;">${fmtRp(df.diff_amt)}</td>
+            <td>${df.adj_status ? df.adj_status_label : df.keterangan}</td>
+            <td>${df.adj_pic !== "-" ? df.adj_pic + " — " + df.adj_notes : "-"}</td>
+          </tr>`).join("")
+      : `<tr><td colspan="9" style="text-align:center;">Tidak terdapat selisih transaksi pada periode rekonsiliasi ini (KLOP 100%).</td></tr>`;
+
+    appendixHtml = `
+      <div class="bar-appendix">
+        <div style="font-weight:bold; font-size:10.5pt; margin-bottom:6px; text-transform:uppercase;">
+          LAMPIRAN BERITA ACARA REKONSILIASI (${noSurat}) — RINCIAN SELISIH & PERTANGGUNGJAWABAN PENYESUAIAN (${sof})
+        </div>
+        <table style="width:100%; border-collapse:collapse;">
+          <thead>
+            <tr>
+              <th>No</th><th>Tanggal</th><th>Kategori</th><th>Nomor Invoice</th>
+              <th>Nominal TJ</th><th>Nominal Partner</th><th>Selisih Akhir</th>
+              <th>Status Tindak Lanjut</th><th>PIC & Catatan Pertanggungjawaban</th>
+            </tr>
+          </thead>
+          <tbody>${appRowsHtml}</tbody>
+        </table>
+      </div>
+    `;
+  }
+
+  container.innerHTML = `
+    <h2>
+      BERITA ACARA REKONSILIASI<br>
+      PEMESANAN DAN PEMBAYARAN DIGITAL TIKET LAYANAN TRANSJAKARTA BERBASIS MOBILE APPLICATION MELALUI ${p.brandLabel} UNTUK MENENTUKAN BIAYA TRANSAKSI/MDR<br>
+      ${periodText}
+    </h2>
+    <div class="bar-no">NOMOR: ${noSurat}</div>
+
+    <p>${pembukaTanggal}, telah dilaksanakan Rekonsiliasi Atas Pemesanan dan Pembayaran Digital Tiket Layanan Transjakarta Berbasis Mobile Application melalui ${p.brandLabel} untuk menentukan Biaya Transaksi/Merchant Discount Rate (MDR) sebesar <b>${rateStr}</b> dari seluruh transaksi yang sukses settled dan dibayarkan ke Transjakarta antara:</p>
+
+    <p style="margin-bottom:4px;"><b>Pihak PT. Transportasi Jakarta ("Transjakarta") diwakili oleh:</b></p>
+    <table class="bar-rep-tbl">
+      <tr><td style="width:110px;">Nama</td><td style="width:15px;">:</td><td>${p.tjSignerName}</td></tr>
+      <tr><td>Jabatan</td><td>:</td><td>${p.tjSignerTitle}</td></tr>
+    </table>
+
+    <p style="margin-bottom:4px;"><b>Pihak ${p.companyName} (“${sof}”) diwakili oleh:</b></p>
+    <table class="bar-rep-tbl">
+      <tr><td style="width:110px;">Nama</td><td style="width:15px;">:</td><td>${p.partnerSignerName}</td></tr>
+      <tr><td>Jabatan</td><td>:</td><td>${p.partnerSignerTitle}</td></tr>
+    </table>
+
+    <p>${pksClause}</p>
+
+    <ol class="bar-list">
+      <li>
+        <b>Transaksi Pembelian Tiket Subsidi (Reguler).</b>
+        <p>Data transaksi pembelian tiket subsidi (reguler) melalui ${sof} pada aplikasi Transjakarta yang terekam pada sistem Transjakarta ${periodText.toLowerCase()} totalnya adalah sebanyak <b>${fmtNum(d.tjSubTrx)}</b> transaksi senilai <b>${fmtRpBar(d.tjSubNom)}</b> (<i>${terbilangAngka(d.tjSubNom)} rupiah</i>), yang terdiri dari transaksi yang terpakai sebanyak <b>${fmtNum(d.tjSubTrx - unusedTrx)}</b> transaksi dan yang tidak terpakai sebanyak <b>${fmtNum(unusedTrx)}</b> transaksi (detail transaksi terlampir).</p>
+        ${subDiffParagraph}
+        <p>Biaya MDR atas transaksi pembelian tiket subsidi (reguler) yang dibebankan kepada Transjakarta adalah sebesar <b>${fmtRpBar(d.mdrSub)}</b> (<i>${terbilangAngka(d.mdrSub)} rupiah</i>) sudah termasuk pajak (PPN).</p>
+      </li>
+      <li>
+        <b>Transaksi Pembelian Tiket Non Subsidi.</b>
+        <p>Data transaksi pembelian tiket non subsidi melalui ${sof} pada aplikasi Transjakarta yang tercatat pada sistem Transjakarta ${periodText.toLowerCase()} totalnya adalah sebanyak <b>${fmtNum(d.tjNonSubTrx)}</b> transaksi senilai <b>${fmtRpBar(d.tjNonSubNom)}</b> (<i>${terbilangAngka(d.tjNonSubNom)} rupiah</i>).</p>
+        ${nonSubDiffParagraph}
+        <p>Biaya MDR atas transaksi pembelian tiket non subsidi yang dibebankan kepada Transjakarta adalah sebesar <b>${fmtRpBar(d.mdrNonSub)}</b> (<i>${terbilangAngka(d.mdrNonSub)} rupiah</i>) sudah termasuk pajak (PPN).</p>
+      </li>
+      <li>
+        <b>Total Biaya Merchant Discount Rate (MDR).</b>
+        <p>Total Biaya MDR yang dibebankan kepada dan dibayarkan oleh PT. Transportasi Jakarta atas transaksi pembelian tiket subsidi (reguler) dan tiket non subsidi melalui ${sof} pada aplikasi Transjakarta ${periodText.toLowerCase()} adalah sebesar <b>${fmtRpBar(d.mdrTotal)}</b> (<i>${terbilangAngka(d.mdrTotal)} rupiah</i>) sudah termasuk pajak (PPN).</p>
+      </li>
+    </ol>
+
+    <p>Berita Acara Rekonsiliasi ini dapat diperbaharui di kemudian hari dengan kesepakatan kedua belah pihak.</p>
+    <p>Demikian Berita Acara ini dibuat sebagai hasil yang telah disepakati bersama untuk dapat dipergunakan sebagaimana mestinya.</p>
+
+    <div class="bar-sign-grid">
+      <div>
+        <div>${p.companyName.toUpperCase()}</div>
+        <div class="bar-sign-space"></div>
+        <div style="text-decoration:underline;">${p.partnerSignerName.toUpperCase()}</div>
+        <div>${p.partnerSignerTitle.toUpperCase()}</div>
+      </div>
+      <div>
+        <div>PT. TRANSPORTASI JAKARTA</div>
+        <div class="bar-sign-space"></div>
+        <div style="text-decoration:underline;">${p.tjSignerName.toUpperCase()}</div>
+        <div>${p.tjSignerTitle.toUpperCase()}</div>
+      </div>
+    </div>
+
+    ${appendixHtml}
+  `;
+}
+
+function downloadBarWord() {
+  if (!rawTxAll.length) return alert("Silakan muat data transaksi terlebih dahulu.");
+  const sof = document.getElementById("barSofSelect").value;
+  const contentHtml = document.getElementById("barPrintableArea").innerHTML;
+  const wordHtml = `
+    <html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'>
+    <head><meta charset='utf-8'><title>BAR_${sof}</title>
+    <style>
+      body { font-family: "Times New Roman", Times, serif; font-size: 12pt; line-height: 1.5; color: #000; }
+      h2 { text-align: center; font-size: 13pt; font-weight: bold; margin: 0; text-transform: uppercase; }
+      .bar-no { text-align: center; font-weight: bold; margin-bottom: 16pt; }
+      p { text-align: justify; margin: 8pt 0; }
+      .bar-rep-tbl { margin-left: 24pt; border-collapse: collapse; }
+      .bar-rep-tbl td { padding: 2pt 4pt; }
+      .bar-sign-grid { width: 100%; margin-top: 28pt; }
+      .bar-appendix { page-break-before: always; font-family: Arial, sans-serif; font-size: 9pt; }
+      .bar-appendix table { width: 100%; border-collapse: collapse; }
+      .bar-appendix th, .bar-appendix td { border: 1px solid #000; padding: 4pt; }
+    </style>
+    </head>
+    <body>${contentHtml}</body></html>
+  `;
+  const blob = new Blob(["\ufeff", wordHtml], { type: "application/msword" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `BAR_MDR_${sof}_${new Date().toISOString().slice(0, 10)}.doc`;
+  a.click();
+}
+
+// ============================================================================
+// 9. RENDER UI KOMPONEN & GRAFIK
+// ============================================================================
+function renderTableHTML(rows, addTotal = false, moneyCols = [], intCols = []) {
+  if (!rows || !rows.length) return `<div style="padding:16px; color:var(--muted); font-size:0.84rem;">Tidak ada data untuk ditampilkan.</div>`;
+  const cols = Object.keys(rows[0]);
+  let html = `<table><thead><tr>${cols.map(c => {
+    const isNum = moneyCols.includes(c) || intCols.includes(c);
+    return `<th class="${isNum ? 'num' : ''}">${c.replace(/_/g, " ")}</th>`;
+  }).join("")}</tr></thead><tbody>`;
+
+  for (const r of rows) {
+    html += `<tr>${cols.map(c => {
+      if (moneyCols.includes(c)) return `<td class="num">${fmtRp(r[c])}</td>`;
+      if (intCols.includes(c)) return `<td class="num">${fmtNum(r[c])}</td>`;
+      return `<td>${r[c] ?? ""}</td>`;
+    }).join("")}</tr>`;
+  }
+
+  if (addTotal) {
+    html += `<tr class="tot-row">${cols.map((c, idx) => {
+      if (idx === 0) return `<td>TOTAL</td>`;
+      if (moneyCols.includes(c)) return `<td class="num">${fmtRp(rows.reduce((a, x) => a + (Number(x[c]) || 0), 0))}</td>`;
+      if (intCols.includes(c)) return `<td class="num">${fmtNum(rows.reduce((a, x) => a + (Number(x[c]) || 0), 0))}</td>`;
+      return `<td></td>`;
+    }).join("")}</tr>`;
+  }
+  html += `</tbody></table>`;
+  return html;
+}
+
+function renderAllViews() {
+  const st = computedState;
+  if (!st) return;
+
+  document.getElementById("onboardingCard").style.display = "none";
+  document.getElementById("overviewCharts").style.display = "block";
+  document.getElementById("kpiContainer").style.display = "grid";
+
+  const totTj = st.dailySub.reduce((a, x) => a + x.TJ_Total_Nominal, 0) + st.dailyNonSub.reduce((a, x) => a + x.TJ_Total_Nominal, 0);
+  const totTjTrx = st.dailySub.reduce((a, x) => a + x.TJ_Total_Trx, 0) + st.dailyNonSub.reduce((a, x) => a + x.TJ_Total_Trx, 0);
+  const totPt = st.dailySub.reduce((a, x) => a + x.Partner_Nominal, 0) + st.dailyNonSub.reduce((a, x) => a + x.Partner_Nominal, 0);
+  const totPtTrx = st.dailySub.reduce((a, x) => a + x.Partner_Trx, 0) + st.dailyNonSub.reduce((a, x) => a + x.Partner_Trx, 0);
+  const totMdrTj = st.dailySub.reduce((a, x) => a + x.MDR_TJ, 0) + st.dailyNonSub.reduce((a, x) => a + x.MDR_TJ, 0);
+  const totMdrPt = st.dailySub.reduce((a, x) => a + x.MDR_Partner, 0) + st.dailyNonSub.reduce((a, x) => a + x.MDR_Partner, 0);
+
+  const totSelisih = totTj - totPt;
+  const totSelisihMdr = totMdrTj - totMdrPt;
+  const openMismatchCount = st.diffList.filter(d => Math.abs(d.diff_amt) > 0.01).length;
+  const resolvedCount = st.diffList.filter(d => d.adj_status && d.adj_status !== "INFO_IGNORED").length;
+  document.getElementById("mismatchBadge").textContent = `${fmtNum(openMismatchCount)} Open`;
+
+  const isKlop = openMismatchCount === 0 && Math.abs(totSelisih) < 0.01;
+  const isMdrKlop = Math.abs(totSelisihMdr) < 0.01;
+
+  document.getElementById("kpiContainer").innerHTML = `
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-label">Total Aplikasi TJ (Final Adj)</div>
+      <div class="kpi-val">${fmtRp(totTj)}</div>
+      <div class="kpi-sub">🎫 ${fmtNum(totTjTrx)} Tiket • Est. MDR TJ: <b>${fmtRp(totMdrTj)}</b></div>
+    </div>
+    <div class="kpi-card kpi-teal">
+      <div class="kpi-label">Settled & Dibayarkan ke TJ</div>
+      <div class="kpi-val">${fmtRp(totPt)}</div>
+      <div class="kpi-sub">🏦 ${fmtNum(totPtTrx)} Tiket • <b>MDR Dibayar TJ: ${fmtRp(totMdrPt)}</b></div>
+    </div>
+    <div class="kpi-card ${isKlop ? 'kpi-green' : 'kpi-red'}">
+      <div class="kpi-label">Selisih Pokok Tersisa (Open)</div>
+      <div class="kpi-val">${fmtRp(totSelisih)}</div>
+      <div class="kpi-sub">${isKlop ? '✅ KLOP 100% (0 Open)' : `⚠️ ${fmtNum(openMismatchCount)} Open`} • ${fmtNum(resolvedCount)} Disesuaikan</div>
+    </div>
+    <div class="kpi-card ${isMdrKlop ? 'kpi-green' : 'kpi-amber'}">
+      <div class="kpi-label">Selisih Basis MDR (TJ vs Settled)</div>
+      <div class="kpi-val">${fmtRp(totSelisihMdr)}</div>
+      <div class="kpi-sub">${isMdrKlop ? '✅ Basis MDR Klop 100%' : '⚠️ Ada Selisih Basis MDR'}</div>
+    </div>
+  `;
+
+  const labels = st.dailySub.map(r => r.Tanggal);
+  const tjSeries = st.dailySub.map((r, i) => r.TJ_Total_Nominal + st.dailyNonSub[i].TJ_Total_Nominal);
+  const ptSeries = st.dailySub.map((r, i) => r.Partner_Nominal + st.dailyNonSub[i].Partner_Nominal);
+
+  const ctx = document.getElementById("dailyChart").getContext("2d");
+  if (dailyChartObj) dailyChartObj.destroy();
+  dailyChartObj = new Chart(ctx, {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [
+        { label: "Aplikasi TJ (Adjusted)", data: tjSeries, backgroundColor: "#2563eb", borderRadius: 4 },
+        { label: "Settled & Dibayar ke TJ", data: ptSeries, backgroundColor: "#0d9488", borderRadius: 4 }
+      ]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { position: "top" } },
+      scales: { y: { beginAtZero: true } }
+    }
+  });
+
+  document.querySelector("#prefixTable tbody").innerHTML = st.prefixSummary.map(p =>
+    `<tr><td>${p.kategori}</td><td><b>${p.prefix}</b></td><td class="num">${fmtNum(p.tiket)}</td><td class="num">${fmtRp(p.nominal)}</td><td class="num">${fmtRp(p.mdr)}</td></tr>`
+  ).join("");
+
+  const moneyCols = [
+    "REG_Nominal", "SHT_Nominal", "ASS_Nominal", "RTS_Nominal", "ORF_Nominal", "ODJ_Nominal",
+    "TJ_Total_Nominal", "MDR_TJ", "Partner_Nominal", "MDR_Partner", "Selisih_Nominal", "Selisih_MDR",
+    "Rek_Koran_Masuk", "Selisih_Pelimpahan_H1", "TJ_Subsidi", "TJ_Non_Subsidi", "Partner_Total_Nominal",
+    "MDR_Dibayar_TJ", "Debit", "Kredit", "app_amt", "partner_amt", "diff_amt"
+  ];
+  const intCols = ["REG_Trx", "SHT_Trx", "ASS_Trx", "RTS_Trx", "ORF_Trx", "ODJ_Trx", "TJ_Total_Trx", "Partner_Trx", "Selisih_Trx", "TJ_Trx"];
+
+  const sofHtml = renderTableHTML(st.sofSummary, false, moneyCols, intCols);
+  document.getElementById("ovSofTableWrap").innerHTML = sofHtml;
+  document.getElementById("sofSummaryWrap").innerHTML = sofHtml;
+
+  document.getElementById("dailySubWrap").innerHTML = renderTableHTML(st.dailySub, true, moneyCols, intCols);
+  document.getElementById("dailyNonSubWrap").innerHTML = renderTableHTML(st.dailyNonSub, true, moneyCols, intCols);
+  document.getElementById("journalTableWrap").innerHTML = renderTableHTML(st.journalRows, true, moneyCols, intCols);
+
+  const reasons = Array.from(new Set(st.diffList.map(d => d.keterangan))).sort();
+  const prefs = Array.from(new Set(st.diffList.map(d => d.prefix))).sort();
+  document.getElementById("filterDiffReason").innerHTML = `<option value="ALL">Semua Penyebab (${st.diffList.length})</option>` + reasons.map(r => `<option value="${r}">${r}</option>`).join("");
+  document.getElementById("filterDiffPrefix").innerHTML = `<option value="ALL">Semua Prefix</option>` + prefs.map(p => `<option value="${p}">${p}</option>`).join("");
+  renderDiffTable();
+  renderAuditLogTable();
+}
+
+function getFilteredDiffList() {
+  if (!computedState) return [];
+  const adjFilter = document.getElementById("filterDiffAdjStatus").value;
+  const rVal = document.getElementById("filterDiffReason").value;
+  const pVal = document.getElementById("filterDiffPrefix").value;
+  const qVal = document.getElementById("searchDiffInv").value.trim().toLowerCase();
+
+  return computedState.diffList.filter(d => {
+    if (adjFilter === "UNRESOLVED" && (d.adj_status !== "" || Math.abs(d.diff_amt) < 0.01)) return false;
+    if (adjFilter === "RESOLVED" && (!d.adj_status || d.adj_status === "INFO_IGNORED")) return false;
+    if (rVal !== "ALL" && d.keterangan !== rVal) return false;
+    if (pVal !== "ALL" && d.prefix !== pVal) return false;
+    if (qVal && !d.invoice_no.toLowerCase().includes(qVal) && !d.adj_pic.toLowerCase().includes(qVal)) return false;
+    return true;
+  });
+}
+
+function renderDiffTable() {
+  const list = getFilteredDiffList();
+  const wrap = document.getElementById("diffTableWrap");
+  if (!list.length) {
+    wrap.innerHTML = `<div style="padding:16px; color:var(--muted); font-size:0.84rem;">Tidak ada baris selisih yang sesuai filter.</div>`;
+    return;
+  }
+
+  let html = `<table><thead><tr>
+    <th>Aksi Audit</th><th>Status Tindak Lanjut</th><th>Tanggal</th><th>SOF</th><th>Kategori</th>
+    <th>Nomor Invoice</th><th class="num">Nominal TJ</th><th class="num">Nominal Partner</th>
+    <th class="num">Selisih Akhir</th><th>Penyebab Awal</th><th>PIC & Catatan</th><th>Bukti</th>
+  </tr></thead><tbody>`;
+
+  for (const d of list) {
+    const meta = d.adj_status && ADJ_STATUS_META[d.adj_status] ? ADJ_STATUS_META[d.adj_status] : null;
+    const pillClass = meta ? meta.badgeClass : (d.adj_status === "INFO_IGNORED" ? "pill-neutral" : "pill-warn");
+    const actionBtn = d.adj_status === "INFO_IGNORED"
+      ? `<span style="color:var(--muted); font-size:0.75rem;">Otomatis</span>`
+      : `<button class="btn btn-sm ${meta ? 'btn-amber' : 'btn-primary'}" onclick="openAdjModal('${d.key}')">⚖️ ${meta ? 'Ubah' : 'Tindak Lanjut'}</button>`;
+
+    const buktiCell = d.adj_attachment_data
+      ? `<button class="btn btn-sm" onclick="previewAttachment('${d.key}')">📎 Lihat</button>`
+      : `<span style="color:var(--muted);">-</span>`;
+
+    html += `<tr>
+      <td>${actionBtn}</td>
+      <td><span class="status-pill ${pillClass}">${d.adj_status_label}</span></td>
+      <td>${d.tx_date}</td>
+      <td><b>${d.sof}</b></td>
+      <td>${d.kategori} (${d.prefix})</td>
+      <td><b>${d.invoice_no}</b></td>
+      <td class="num">${fmtRp(d.app_amt)}</td>
+      <td class="num">${fmtRp(d.partner_amt)}</td>
+      <td class="num" style="font-weight:700; color:${Math.abs(d.diff_amt) > 0.01 ? 'var(--red)' : 'var(--green)'};">${fmtRp(d.diff_amt)}</td>
+      <td>${d.keterangan}</td>
+      <td style="white-space:normal; min-width:190px; font-size:0.76rem;">
+        ${d.adj_pic !== "-" ? `<b>${d.adj_pic}</b><br>${d.adj_notes}` : `<span style="color:var(--muted);">-</span>`}
+      </td>
+      <td>${buktiCell}</td>
+    </tr>`;
+  }
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+// ============================================================================
+// 10. EKSPOR EXCEL 6 SHEET (TERMASUK LOG AUDIT PENYESUAIAN)
+// ============================================================================
+function downloadExcel6Sheet() {
+  const st = computedState;
+  if (!st) return;
+  const wb = XLSX.utils.book_new();
+
+  function addTotals(rows) {
+    if (!rows.length) return rows;
+    const cols = Object.keys(rows[0]);
+    const tot = {};
+    cols.forEach((c, idx) => {
+      if (idx === 0) tot[c] = "TOTAL";
+      else if (typeof rows[0][c] === "number") tot[c] = rows.reduce((a, x) => a + (Number(x[c]) || 0), 0);
+      else tot[c] = "";
+    });
+    return [...rows, tot];
+  }
+
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(addTotals(st.dailySub)), "1_Rekap_Subsidi");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(addTotals(st.dailyNonSub)), "2_Rekap_Non_Subsidi");
+
+  const diffClean = st.diffList.length
+    ? st.diffList.map(({ adj_attachment_data, key, ...rest }) => rest)
+    : [{ Info: "Tidak ada transaksi selisih pada periode ini" }];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(diffClean), "3_Detail_Invoice_Selisih");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(st.sofSummary), "4_Ringkasan_SOF");
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(addTotals(st.journalRows)), "5_Jurnal_Akuntansi");
+
+  const auditClean = adjustmentHistoryLog.length
+    ? adjustmentHistoryLog.map(({ attachmentData, key, ...rest }) => rest)
+    : [{ Info: "Belum ada penyesuaian manual yang dicatat" }];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(auditClean), "6_Log_Penyesuaian_Manual");
+
+  const fname = `Rekon_TJ_${st.sofFilter.replace(/\s+/g, "_")}_${st.sDate}_${st.eDate}.xlsx`;
+  XLSX.writeFile(wb, fname);
+}
+
+function downloadFilteredDiffExcel() {
+  const list = getFilteredDiffList().map(({ adj_attachment_data, key, ...rest }) => rest);
+  if (!list.length) return alert("Tidak ada baris selisih untuk diekspor.");
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(list), "Daftar_Invoice_Selisih");
+  XLSX.writeFile(wb, `Audit_Selisih_TJ_${computedState.sDate}_${computedState.eDate}.xlsx`);
+}
+
+// ============================================================================
+// 11. SIMPAN, BUKA, & BACKUP DATABASE RIWAYAT (INDEXEDDB)
+// ============================================================================
+async function saveCurrentToIndexedDB() {
+  const st = computedState;
+  if (!st || !dbInstance) return;
+  const id = `${st.sofFilter}_${st.sDate}_${st.eDate}`;
+  const totTj = st.dailySub.reduce((a, x) => a + x.TJ_Total_Nominal, 0) + st.dailyNonSub.reduce((a, x) => a + x.TJ_Total_Nominal, 0);
+  const totPt = st.dailySub.reduce((a, x) => a + x.Partner_Nominal, 0) + st.dailyNonSub.reduce((a, x) => a + x.Partner_Nominal, 0);
+  const totMdrPt = st.dailySub.reduce((a, x) => a + x.MDR_Partner, 0) + st.dailyNonSub.reduce((a, x) => a + x.MDR_Partner, 0);
+  const mismatchCount = st.diffList.filter(d => Math.abs(d.diff_amt) > 0.01).length;
+
+  const record = {
+    id,
+    savedAt: new Date().toISOString(),
+    periodLabel: st.periodLabel,
+    sDate: st.sDate,
+    eDate: st.eDate,
+    sofFilter: st.sofFilter,
+    totTj,
+    totPt,
+    totSelisih: totTj - totPt,
+    totMdrPt,
+    mismatchCount,
+    snapshot: st
+  };
+  await dbPut(record);
+  await refreshDbUI();
+  alert(`✅ Hasil rekonsiliasi & log audit (${st.periodLabel} — ${st.sofFilter}) berhasil disimpan ke Database Lokal!\n\nKlik "Unduh .sqlite" kapan saja untuk mengunduh file database SQLite lengkap.`);
+}
+
+function renderDbHistoryTable(rows) {
+  const wrap = document.getElementById("dbHistoryWrap");
+  if (!rows.length) {
+    wrap.innerHTML = `<div style="padding:18px; color:var(--muted); font-size:0.84rem;">Belum ada arsip rekonsiliasi yang disimpan. Klik <b>Simpan ke Database Riwayat</b> di sidebar kiri setelah memproses data.</div>`;
+    return;
+  }
+  let html = `<table><thead><tr>
+    <th>Waktu Simpan</th><th>Periode</th><th>Filter SOF</th>
+    <th class="num">Total TJ (Adj)</th><th class="num">Settled ke TJ</th><th class="num">Selisih Open</th><th class="num">MDR Dibayar TJ</th><th class="num">Inv. Open</th><th>Aksi</th>
+  </tr></thead><tbody>`;
+
+  for (const r of rows) {
+    const dtSaved = new Date(r.savedAt).toLocaleString("id-ID");
+    html += `<tr>
+      <td>${dtSaved}</td>
+      <td><b>${r.periodLabel}</b></td>
+      <td>${r.sofFilter}</td>
+      <td class="num">${fmtRp(r.totTj)}</td>
+      <td class="num">${fmtRp(r.totPt)}</td>
+      <td class="num" style="color:${Math.abs(r.totSelisih) > 0.01 ? 'var(--red)' : 'var(--green)'}; font-weight:700;">${fmtRp(r.totSelisih)}</td>
+      <td class="num">${fmtRp(r.totMdrPt)}</td>
+      <td class="num">${fmtNum(r.mismatchCount)}</td>
+      <td style="display:flex; gap:5px;">
+        <button class="btn btn-sm btn-primary" onclick="viewDbSnapshot('${r.id}')">👁️ Buka</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteDbSnapshot('${r.id}')">🗑️</button>
+      </td>
+    </tr>`;
+  }
+  html += `</tbody></table>`;
+  wrap.innerHTML = html;
+}
+
+async function viewDbSnapshot(id) {
+  const rows = await dbGetAll();
+  const found = rows.find(r => r.id === id);
+  if (!found) return;
+  const st = found.snapshot;
+  const viewer = document.getElementById("dbDetailViewer");
+  viewer.style.display = "block";
+  document.getElementById("dbDetailTitle").textContent = `Arsip Tersimpan: ${found.periodLabel} (${found.sofFilter})`;
+
+  const moneyCols = ["TJ_Total_Nominal", "MDR_TJ", "Partner_Total_Nominal", "MDR_Dibayar_TJ", "Selisih_Nominal", "Selisih_MDR", "TJ_Subsidi", "TJ_Non_Subsidi", "app_amt", "partner_amt", "diff_amt"];
+  const intCols = ["TJ_Trx", "Partner_Trx"];
+  const cleanDiffs = (st.diffList || []).map(({ adj_attachment_data, key, ...rest }) => rest);
+
+  document.getElementById("dbDetailBody").innerHTML = `
+    <h4 style="margin:6px 0;">1. Ringkasan per SOF & Kewajiban MDR Dibayar TJ</h4>
+    <div class="table-wrap" style="margin-bottom:14px;">${renderTableHTML(st.sofSummary, false, moneyCols, intCols)}</div>
+    <h4 style="margin:6px 0;">2. Daftar Invoice Selisih & Status Audit (${cleanDiffs.length} baris)</h4>
+    <div class="table-wrap">${renderTableHTML(cleanDiffs, false, moneyCols, intCols)}</div>
+  `;
+  viewer.scrollIntoView({ behavior: "smooth" });
+}
+
+async function deleteDbSnapshot(id) {
+  if (!confirm("Hapus arsip rekonsiliasi ini dari database?")) return;
+  await dbDelete(id);
+  await refreshDbUI();
+}
+
+async function clearAllHistoryDB() {
+  if (!confirm("Yakin ingin menghapus seluruh riwayat rekonsiliasi dari database lokal?")) return;
+  const rows = await dbGetAll();
+  for (const r of rows) await dbDelete(r.id);
+  await refreshDbUI();
+}
+
+async function exportFullBackup() {
+  const rows = await dbGetAll();
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    config: appConfig,
+    manualAdjustments,
+    adjustmentHistoryLog,
+    history: rows
+  };
+  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `TJ_ReconHub_Backup_Full_${new Date().toISOString().slice(0, 10)}.json`;
+  a.click();
+}
+
+function importFullBackup(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const data = JSON.parse(e.target.result);
+      if (data.config) {
+        appConfig = {
+          mdrRates: { ...DEFAULT_CONFIG.mdrRates, ...(data.config.mdrRates || {}) },
+          barProfiles: { ...JSON.parse(JSON.stringify(DEFAULT_BAR_PROFILES)), ...(data.config.barProfiles || {}) },
+          customSofs: Array.isArray(data.config.customSofs) ? data.config.customSofs : []
+        };
+        persistAppConfig();
+      }
+      if (data.manualAdjustments) manualAdjustments = { ...manualAdjustments, ...data.manualAdjustments };
+      if (Array.isArray(data.adjustmentHistoryLog)) {
+        for (const entry of data.adjustmentHistoryLog) {
+          if (!adjustmentHistoryLog.some(x => x.logId === entry.logId)) adjustmentHistoryLog.push(entry);
+        }
+      }
+      persistManualAdjustments();
+
+      if (Array.isArray(data.history)) {
+        for (const item of data.history) {
+          if (item.id && item.snapshot) await dbPut(item);
+        }
+        await refreshDbUI();
+      }
+      renderAuditLogTable();
+      alert("✅ Backup Konfigurasi, Log Penyesuaian Audit, & Database Riwayat berhasil dipulihkan!");
+      if (rawTxAll.length) recomputeAndRender();
+    } catch (err) {
+      alert("File JSON tidak valid: " + err.message);
+    }
+  };
+  reader.readAsText(file);
+}
+
+// ============================================================================
+// 12. UI PENGATURAN TARIF MDR, PROFIL BAR & CUSTOM SOF BARU
+// ============================================================================
+function renderSettingsTable() {
+  const tbody = document.querySelector("#mdrConfigTable tbody");
+  const allSofs = ["GOPAY", "BLU", "KREDIVO", ...appConfig.customSofs.map(c => c.name)];
+
+  tbody.innerHTML = allSofs.map((s) => {
+    const isBuiltIn = ["GOPAY", "BLU", "KREDIVO"].includes(s);
+    const p = getBarProfile(s);
+    const customIdx = appConfig.customSofs.findIndex(c => c.name === s);
+    return `
+      <tr>
+        <td><b>${s}</b><br><span style="font-size:0.72rem; color:var(--muted);">${isBuiltIn ? "Bawaan" : "Custom"}</span></td>
+        <td><input type="number" step="0.01" data-mdr-sof="${s}" value="${getMdrRate(s).toFixed(2)}" style="width:85px;"></td>
+        <td><input type="text" data-bar-comp="${s}" value="${p.companyName}" style="min-width:175px;"></td>
+        <td><input type="text" data-bar-pkstj="${s}" value="${p.pksTj}" style="min-width:195px;"></td>
+        <td><input type="text" data-bar-pkspt="${s}" value="${p.pksPartner}" style="min-width:165px;"></td>
+        <td>
+          <input type="text" data-bar-ptname="${s}" value="${p.partnerSignerName}" placeholder="Nama" style="min-width:155px; margin-bottom:4px;">
+          <input type="text" data-bar-pttitle="${s}" value="${p.partnerSignerTitle}" placeholder="Jabatan" style="min-width:155px;">
+        </td>
+        <td>
+          <input type="text" data-bar-tjname="${s}" value="${p.tjSignerName}" placeholder="Nama" style="min-width:155px; margin-bottom:4px;">
+          <input type="text" data-bar-tjtitle="${s}" value="${p.tjSignerTitle}" placeholder="Jabatan" style="min-width:155px;">
+        </td>
+        <td>${isBuiltIn ? `<span class="status-pill pill-neutral">Aktif</span>` : `<button class="btn btn-sm btn-danger" onclick="removeCustomSof(${customIdx})">Hapus</button>`}</td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function saveMdrAndBarProfilesFromUI() {
+  const allSofs = ["GOPAY", "BLU", "KREDIVO", ...appConfig.customSofs.map(c => c.name)];
+  for (const s of allSofs) {
+    const rateEl = document.querySelector(`input[data-mdr-sof="${s}"]`);
+    if (rateEl) {
+      const val = parseFloat(rateEl.value) || 0;
+      appConfig.mdrRates[s] = val;
+      const cust = appConfig.customSofs.find(c => c.name === s);
+      if (cust) cust.mdrRate = val;
+    }
+    const existingP = getBarProfile(s);
+    appConfig.barProfiles[s] = {
+      ...existingP,
+      companyName: document.querySelector(`input[data-bar-comp="${s}"]`)?.value.trim() || existingP.companyName,
+      pksTj: document.querySelector(`input[data-bar-pkstj="${s}"]`)?.value.trim() || existingP.pksTj,
+      pksPartner: document.querySelector(`input[data-bar-pkspt="${s}"]`)?.value.trim() || existingP.pksPartner,
+      partnerSignerName: document.querySelector(`input[data-bar-ptname="${s}"]`)?.value.trim() || existingP.partnerSignerName,
+      partnerSignerTitle: document.querySelector(`input[data-bar-pttitle="${s}"]`)?.value.trim() || existingP.partnerSignerTitle,
+      tjSignerName: document.querySelector(`input[data-bar-tjname="${s}"]`)?.value.trim() || existingP.tjSignerName,
+      tjSignerTitle: document.querySelector(`input[data-bar-tjtitle="${s}"]`)?.value.trim() || existingP.tjSignerTitle
+    };
+  }
+  persistAppConfig();
+  alert("✅ Tarif MDR final (%) dan Profil Berita Acara (BAR) berhasil disimpan!");
+  if (rawTxAll.length) recomputeAndRender();
+}
+
+function addCustomSof() {
+  const name = document.getElementById("newSofName").value.toUpperCase().trim();
+  const mdrRate = parseFloat(document.getElementById("newSofMdr").value) || 0;
+  const ext = document.getElementById("newSofExt").value;
+  const filePattern = document.getElementById("newSofFilePattern").value.trim();
+  const colInv = document.getElementById("newSofColInv").value.trim();
+  const colAmt = document.getElementById("newSofColAmt").value.trim();
+  const colDate = document.getElementById("newSofColDate").value.trim();
+  const colStat = document.getElementById("newSofColStat").value.trim();
+
+  const companyName = document.getElementById("newSofCompany").value.trim() || `PT Partner ${name}`;
+  const pksTj = document.getElementById("newSofPksTj").value.trim() || "HK.05.00/____/PT.TJ/____/2026";
+  const pksPartner = document.getElementById("newSofPksPartner").value.trim() || "-";
+  const signPtRaw = document.getElementById("newSofSignPartner").value.split("|");
+  const signTjRaw = document.getElementById("newSofSignTj").value.split("|");
+
+  if (!name || !colInv || !colAmt) {
+    return alert("Nama Kode SOF, Kolom Invoice, dan Kolom Nominal wajib diisi!");
+  }
+  if (["GOPAY", "BLU", "KREDIVO"].includes(name)) {
+    return alert("Nama SOF tersebut sudah terdaftar sebagai SOF bawaan.");
+  }
+
+  appConfig.customSofs = appConfig.customSofs.filter(c => c.name !== name);
+  appConfig.customSofs.push({ name, mdrRate, ext, filePattern, colInv, colAmt, colDate, colStat });
+  appConfig.mdrRates[name] = mdrRate;
+  appConfig.barProfiles[name] = {
+    companyName,
+    brandLabel: `CHANNEL PEMBAYARAN “${name}”`,
+    pksTj,
+    pksPartner,
+    partnerSignerName: (signPtRaw[0] || "Pejabat Partner").trim(),
+    partnerSignerTitle: (signPtRaw[1] || "Jabatan Partner").trim(),
+    tjSignerName: (signTjRaw[0] || "Muhammad Pandito Pratama").trim(),
+    tjSignerTitle: (signTjRaw[1] || "Kepala Divisi Penjualan").trim()
+  };
+  persistAppConfig();
+
+  ["newSofName", "newSofFilePattern", "newSofColInv", "newSofColAmt", "newSofColDate", "newSofColStat", "newSofCompany", "newSofPksTj", "newSofPksPartner", "newSofSignPartner"].forEach(id => {
+    document.getElementById(id).value = "";
+  });
+  alert(`✅ SOF baru "${name}" & template Berita Acara Rekonsiliasi (BAR)-nya berhasil ditambahkan!`);
+}
+
+function removeCustomSof(idx) {
+  const target = appConfig.customSofs[idx];
+  if (!target) return;
+  delete appConfig.mdrRates[target.name];
+  delete appConfig.barProfiles[target.name];
+  appConfig.customSofs.splice(idx, 1);
+  persistAppConfig();
+}
+
+function switchTab(tabId) {
+  document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.getAttribute("data-tab") === tabId));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.toggle("active", p.id === tabId));
+}
+
+// Init on load
+renderSettingsTable();
+renderAuditLogTable();
+initIndexedDB();
+initSqlJsEngine();
+</script>
+</body>
+</html>

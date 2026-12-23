@@ -1,0 +1,151 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+
+  .font-mono-num {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* Official BAR Document Preview & Print Layout */
+.bar-paper {
+  background: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 44px 52px;
+  max-width: 860px;
+  margin: 0 auto;
+  font-family: "PT Sans", Arial, sans-serif;
+  font-size: 11pt;
+  line-height: 1.55;
+  color: #000000;
+}
+
+.bar-paper h2 {
+  text-align: center;
+  font-size: 12pt;
+  font-weight: bold;
+  margin: 0;
+  line-height: 1.35;
+  text-transform: uppercase;
+}
+
+.bar-paper .bar-no {
+  text-align: center;
+  font-weight: bold;
+  margin-top: 4px;
+  margin-bottom: 18px;
+}
+
+.bar-paper p {
+  text-align: justify;
+  margin: 10px 0;
+}
+
+.bar-paper table.bar-rep-tbl {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 8px 0 12px 32px;
+  font-size: 11pt;
+}
+
+.bar-paper table.bar-rep-tbl td {
+  border: none;
+  padding: 2px 4px;
+  white-space: normal;
+}
+
+.bar-paper ol.bar-list {
+  padding-left: 22px;
+  margin: 12px 0;
+  list-style-type: decimal;
+}
+
+.bar-paper ol.bar-list > li {
+  margin-bottom: 14px;
+  text-align: justify;
+}
+
+.bar-sign-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+  margin-top: 34px;
+  text-align: center;
+  font-weight: bold;
+  font-size: 11pt;
+}
+
+.bar-sign-space {
+  height: 75px;
+}
+
+.bar-appendix {
+  margin-top: 36px;
+  padding-top: 20px;
+  border-top: 2px dashed #94a3b8;
+  font-family: "PT Sans", Arial, sans-serif;
+  font-size: 8.5pt;
+  overflow-x: auto;
+}
+
+.bar-appendix table {
+  font-size: 7.5pt;
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.bar-appendix th {
+  background: #1e293b;
+  color: #ffffff;
+  padding: 4px 5px;
+  text-align: center;
+  border: 1px solid #94a3b8;
+  line-height: 1.25;
+}
+
+.bar-appendix td {
+  padding: 3px 5px;
+  white-space: nowrap;
+  border: 1px solid #cbd5e1;
+}
+
+@media (max-width: 768px) {
+  .bar-paper {
+    padding: 24px 18px;
+  }
+  .bar-paper table.bar-rep-tbl {
+    margin-left: 12px;
+  }
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #barPrintableArea,
+  #barPrintableArea * {
+    visibility: visible;
+  }
+  #barPrintableArea {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    box-shadow: none;
+    border: none;
+    padding: 15mm 18mm;
+  }
+  .bar-appendix {
+    overflow: visible;
+  }
+}

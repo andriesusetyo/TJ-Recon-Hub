@@ -1,0 +1,6 @@
+{
+  "name": "TJ ReconHub Pro",
+  "description": "Aplikasi PWA Rekonsiliasi Multi-SOF Transjakarta, Audit Penyesuaian, SQLite Lokal, dan Generator Berita Acara Rekonsiliasi (BAR).",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
